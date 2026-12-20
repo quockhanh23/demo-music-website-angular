@@ -1,12 +1,15 @@
 export class Singer {
-  public nameSinger: string;
-  public birthDay: any;
-  public description: string;
-  public avatarSinger: string;
+  public id?: number;
+  public stageName: string;
+  public realName?: string;
+  public dateOfBirth?: any;
+  public description?: string;
+  public avatarSinger?: string;
 
-  constructor(nameSinger: string, birthDay: any, description: string, avatarSinger: string) {
-    this.nameSinger = nameSinger;
-    this.birthDay = birthDay;
+  constructor(stageName: string, realName: string, dateOfBirth: any, description: string, avatarSinger: string) {
+    this.stageName = stageName;
+    this.realName = realName;
+    this.dateOfBirth = dateOfBirth;
     this.description = description;
     this.avatarSinger = avatarSinger;
   }

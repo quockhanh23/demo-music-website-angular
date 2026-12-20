@@ -1,45 +1,50 @@
-<div class="container" *ngIf="category">
-    <div class="row" style="height: 150px"></div>
-    <div class="row">
-        <div class="col-12" style="margin-top: 20px">
-            <mat-card style="margin: 50px 0;">
-                <mat-card-title style="color: #bd4147" class="alert alert-primary">Old Music Genre</mat-card-title>
-                <mat-card-title style="color: #ff03cc"><b style="color: #2b542c">Name
-                    Category:</b>{{category.nameCategory}}</mat-card-title>
-                <img class="image" [src]="category.avatarCategory">
-            </mat-card>
-        </div>
-    </div>
-    <div class="row" style="height: 150px"></div>
-</div>
-<div class="container">
-    <div class="row" style="height: 150px"></div>
-    <div class="row">
-        <div class="col-12" style="margin-top: 20px">
-            <mat-card style="margin: 50px 0;">
-                <form class="edit-category" #f="ngForm" (ngSubmit)="updateCategory()&&f.form.valid" novalidate>
-                    <mat-card-title style="color: #2b542c" class="alert alert-warning">Form Edit Music Genre
-                    </mat-card-title>
-                    <mat-form-field style="width: 300px;" appearance="outline">
-                        <mat-label>Name Category:</mat-label>
-                        <input name="nameCategory" matInput placeholder="Fill name category in the form ..."
-                               [(ngModel)]="category.nameCategory" #nameCategory="ngModel" required>
-                        <mat-icon color="accent" matSuffix>edit</mat-icon>
+<div class="form-page wide">
+    <app-back-button fallback="/page-category"></app-back-button>
+    <mat-card class="form-card">
+        <h1 class="form-title">Sửa thể loại</h1>
+        <p class="form-subtitle muted" *ngIf="category">Đang sửa: <b>{{ category.nameCategory }}</b></p>
+
+        <app-banner [message]="status" [type]="statusType"></app-banner>
+
+        <form *ngIf="category" #f="ngForm" (ngSubmit)="f.form.valid && updateCategory()" novalidate>
+            <div class="split-form">
+                <div class="cover-col">
+                    <span class="field-label">Ảnh thể loại</span>
+                    <app-upload-avatar variant="cover" label="Chọn ảnh thể loại" [current]="category.avatarCategory"
+                                       (giveURLtoCreate)="onAvatar($event)"></app-upload-avatar>
+                    <p class="hint muted">Bấm vào ảnh để đổi ảnh khác.</p>
+                </div>
+
+                <div class="fields-col">
+                    <mat-form-field appearance="outline">
+                        <mat-label>Tên thể loại</mat-label>
+                        <input matInput name="nameCategory" [(ngModel)]="form.nameCategory" #nameCategory="ngModel"
+                               required maxlength="100">
+                        <mat-hint align="end">{{ (form.nameCategory || '').length }}/100</mat-hint>
+                        <mat-error *ngIf="nameCategory.hasError('required')">Vui lòng nhập tên thể loại</mat-error>
                     </mat-form-field>
-                    <!--                    <mat-error *ngIf="f.submitted&&nameCategory.invalid">-->
-                    <!--                        <mat-error *ngIf="nameCategory.errors.required">{{errorMessage}}</mat-error>-->
-                    <!--                    </mat-error>-->
-                    <mat-error>{{errorMessage}}</mat-error><br>
+                    <p class="hint muted">Tên không được trùng với thể loại khác.</p>
 
-                    <button mat-stroked-button color="accent" class="mat-button-toggle-group btn-outline-primary">Updateng
-                       <mat-icon color="accent" matSuffix>edit</mat-icon>
-                    </button>
-                </form>
-                <app-upload-avatar (giveURLtoCreate)="onAvatar($event)"></app-upload-avatar>
-                <mat-error *ngIf="!addAvatar">If you want change avatar, please upload!</mat-error>
+                    <span class="field-label">Xem trước</span>
+                    <mat-card class="media-card preview-card" aria-hidden="true">
+                        <div class="media-cover">
+                            <mat-icon>category</mat-icon>
+                            <img *ngIf="form.avatarCategory" appHideOnError [src]="form.avatarCategory" alt="">
+                        </div>
+                        <div class="media-body">
+                            <h3 class="media-title">{{ form.nameCategory || 'Tên thể loại' }}</h3>
+                            <div class="media-meta"><mat-icon>library_music</mat-icon><span>Xem bài hát</span></div>
+                        </div>
+                    </mat-card>
+                </div>
+            </div>
 
-            </mat-card>
-        </div>
-    </div>
-    <div class="row" style="height: 150px"></div>
+            <div class="form-actions end">
+                <a mat-stroked-button routerLink="/page-category">Quay lại</a>
+                <button mat-flat-button color="primary" type="submit" [disabled]="submitting">
+                    <mat-icon>save</mat-icon> Lưu thay đổi
+                </button>
+            </div>
+        </form>
+    </mat-card>
 </div>

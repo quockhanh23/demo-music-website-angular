@@ -1,115 +1,138 @@
-<header focusOnNavigation class="docs-header-background header mat-toolbar mat-primary" aria-label="Get started"
-        id="homepage-header">
-    <div class="docs-header-section">
-        <img style="width: 500px; height: 250px" src="../../assets/images/Screenshot%202025-05-03%20122826.png"
-             alt="Lỗi ảnh">
+<section class="hero">
+    <span class="glow glow-a" aria-hidden="true"></span>
+    <span class="glow glow-b" aria-hidden="true"></span>
+
+    <div class="hero-inner">
+        <div class="hero-copy">
+            <span class="eyebrow"><mat-icon>graphic_eq</mat-icon> Melody · Nghe nhạc trực tuyến</span>
+            <h1>Nghe nhạc bạn yêu thích,<br><span class="highlight">mọi lúc mọi nơi</span></h1>
+            <p>Khám phá bài hát theo thể loại, lưu lại những bài bạn thích và chia sẻ âm nhạc của riêng bạn.</p>
+
+            <form class="hero-search" (ngSubmit)="search()" role="search">
+                <mat-icon>search</mat-icon>
+                <input name="q" [(ngModel)]="searchText" placeholder="Tìm bài hát…" aria-label="Tìm bài hát" autocomplete="off">
+                <button mat-flat-button color="accent" type="submit">Tìm kiếm</button>
+            </form>
+
+            <div class="hero-links">
+                <a routerLink="/page-song"><mat-icon>play_circle</mat-icon> Tất cả bài hát</a>
+                <a routerLink="/page-category"><mat-icon>category</mat-icon> Duyệt thể loại</a>
+                <a *ngIf="!isLogin" routerLink="/register"><mat-icon>person_add</mat-icon> Tạo tài khoản</a>
+                <a *ngIf="isLogin" routerLink="/create-song"><mat-icon>add_circle</mat-icon> Thêm bài hát</a>
+            </div>
+
+            <dl class="stats">
+                <div><dt>Bài hát</dt><dd>{{ stats.songs === null ? '–' : stats.songs }}</dd></div>
+                <div><dt>Thể loại</dt><dd>{{ stats.categories === null ? '–' : stats.categories }}</dd></div>
+                <div><dt>Ca sĩ</dt><dd>{{ stats.singers === null ? '–' : stats.singers }}</dd></div>
+            </dl>
+        </div>
+
+        <a class="now-card" *ngIf="featured" [routerLink]="['/detail-song', featured.id]">
+            <span class="now-label"><mat-icon>local_fire_department</mat-icon> Đang thịnh hành</span>
+            <span class="now-cover">
+                <mat-icon>music_note</mat-icon>
+                <img *ngIf="featured.avatarSong" appHideOnError [src]="featured.avatarSong" alt="">
+            </span>
+            <span class="now-info">
+                <span class="now-text">
+                    <b>{{ featured.nameSong }}</b>
+                    <small>{{ singerName(featured) || 'Chưa rõ ca sĩ' }} · {{ featured.likeCount || 0 }} lượt thích</small>
+                </span>
+                <span class="equalizer" aria-hidden="true"><i *ngFor="let b of bars"></i></span>
+            </span>
+            <span class="now-progress" aria-hidden="true"><span></span></span>
+        </a>
     </div>
-</header>
-<div class="container">
-    <div class="row">
-        <div class="col-12" style="margin: 50px 0; border: 2px solid #BBBBBB; padding: 50px; border-radius: 5px">
-            <div class="row justify-contents-around">
-                <div class="col py-3 pl-3">
-                    <div class="col">
-                        <h6>Bảng điều khiển</h6>
-                        <div class="d-flex flex-row px-3">
-                            <mat-checkbox (change)="changeMsaapDisplayTitle($event)" [checked]="msaapDisplayTitle"
-                                          class="px-3 mat-advanced-player-display-title">
-                            </mat-checkbox>
-                            Hiển thị tiêu đề
-                        </div>
-                        <div class="d-flex flex-row px-3">
-                            <mat-checkbox (change)="changeMsaapDisplayPlayList($event)" [checked]="msaapDisplayPlayList"
-                                          [disabled]="msaapPlaylist.length==1"
-                                          class="px-3 mat-advanced-player-display-playlist">
-                            </mat-checkbox>
-                            Hiển thị danh sách phát
-                        </div>
-                        <div class="d-flex flex-row px-3">
-                            <mat-checkbox (change)="changeMsaapDisablePositionSlider($event)"
-                                          [checked]="msaapDisablePositionSlider"
-                                          class="px-3 mat-basic-player-display-title">
-                            </mat-checkbox>
-                            Vô hiệu hóa thanh trượt vị trí
-                        </div>
-                        <div class="d-flex flex-row px-3">
-                            <mat-checkbox (change)="changeMsaapDisplayVolumeControls($event)"
-                                          [checked]="msaapDisplayVolumeControls"
-                                          class="px-3 mat-basic-player-display-title">
-                            </mat-checkbox>
-                            Hiển thị điều khiển âm lượng
-                        </div>
-                        <div class="d-flex flex-row px-3">
-                            <mat-checkbox (change)="changeMsaapDisplayRepeatControls($event)"
-                                          [checked]="msaapDisplayRepeatControls"
-                                          class="px-3 mat-basic-player-display-title">
-                            </mat-checkbox>
-                            Hiển thị lặp lại điều khiển
-                        </div>
-                        <div class="d-flex flex-row px-3">
-                            <mat-checkbox (change)="changeMsaapDisplayArtist($event)" [checked]="msaapDisplayArtist"
-                                          class="px-3 mat-basic-player-display-title">
-                            </mat-checkbox>
-                            Hiển thị nghệ sĩ
-                        </div>
-                        <div class="d-flex flex-row px-3">
-                            <mat-checkbox (change)="changeMsaapDisplayDuration($event)" [checked]="msaapDisplayDuration"
-                                          class="px-3 mat-basic-player-display-title">
-                            </mat-checkbox>
-                            Hiển thị thời lượng
-                        </div>
-                    </div>
-                    <div class="col py-3">
-                        <h6>Data</h6>
-                        <div class="px-3 py-1">
-                            <button mat-stroked-button (click)="setSingleTrack()">Set Single Track</button>
-                        </div>
-                        <div class="px-3">
-                            <button mat-stroked-button (click)="appendTracksToPlaylist()"
-                                    [disabled]="appendTracksToPlaylistDisable">Append Tracks To Playlist
-                            </button>
-                        </div>
-                    </div>
-                    <div class="col">
-                        <h6>Logging</h6>
-                        <p class="px-3">
-                            <button (click)="logCurrentTrack()" mat-stroked-button>Log Current
-                                Track
-                            </button>
-                            {{currentTrack?.title}}
-                        </p>
-                        <p class="px-3">
-                            <button (click)="logCurrentTime()" mat-stroked-button>Log Current
-                                Time
-                            </button>
-                            {{currentTime}}
-                        </p>
-                        <p class="px-3">
-                            <button (click)="consoleLogCurrentData()" mat-stroked-button>Console Log Current
-                                Data
-                            </button>
-                        </p>
-                    </div>
-                </div>
-                <div class="col">
-                    <ngx-audio-player #player (trackEnded)="onEnded($event)" [autoPlay]="false"
-                                      [displayPlaylist]="msaapDisplayPlayList" [tableHeader]="msaapTableHeader"
-                                      [titleHeader]="msaapTitleHeader"
-                                      [artistHeader]="msaapArtistHeader" [durationHeader]="msaapDurationHeader"
-                                      [displayTitle]="msaapDisplayTitle"
-                                      [displayVolumeControls]="msaapDisplayVolumeControls"
-                                      [displayRepeatControls]="msaapDisplayRepeatControls"
-                                      [disablePositionSlider]="msaapDisablePositionSlider"
-                                      [displayArtist]="msaapDisplayArtist"
-                                      [displayDuration]="msaapDisplayDuration" [expanded]="true"
-                                      [pageSizeOptions]="pageSizeOptions" [playlist]="msaapPlaylist">
-                    </ngx-audio-player>
-                </div>
+</section>
+
+<div class="page home">
+    <app-banner [message]="status" type="error"></app-banner>
+
+    <!-- Recently added -->
+    <section>
+        <div class="section-title">
+            <div>
+                <h2>Mới thêm gần đây</h2>
+                <p class="muted">Những bài hát vừa được chia sẻ</p>
+            </div>
+            <a mat-button color="primary" routerLink="/page-song">Xem tất cả <mat-icon>chevron_right</mat-icon></a>
+        </div>
+
+        <div class="card-grid" *ngIf="!loaded">
+            <div class="skeleton-card" *ngFor="let s of skeletons">
+                <div class="skeleton cover"></div>
+                <div class="skeleton line"></div>
             </div>
         </div>
+        <div class="card-grid" *ngIf="newSongs.length">
+            <app-song-card *ngFor="let song of newSongs; trackBy: trackById" [song]="song"
+                           [subtitle]="singerName(song)"></app-song-card>
+        </div>
+        <div class="empty-state" *ngIf="loaded && !newSongs.length && !status">
+            <mat-icon>library_music</mat-icon>
+            <p>Chưa có bài hát nào.</p>
+            <a mat-flat-button color="primary" *ngIf="isLogin" routerLink="/create-song">Thêm bài hát đầu tiên</a>
+        </div>
+    </section>
+
+    <!-- Chart + categories -->
+    <div class="split" *ngIf="topSongs.length || categories.length">
+        <section *ngIf="topSongs.length">
+            <div class="section-title">
+                <div>
+                    <h2>Bảng xếp hạng</h2>
+                    <p class="muted">Được yêu thích nhất</p>
+                </div>
+            </div>
+            <ol class="chart">
+                <li *ngFor="let song of topSongs; let i = index; trackBy: trackById">
+                    <a [routerLink]="['/detail-song', song.id]">
+                        <span class="rank" [class.top]="i < 3">{{ i + 1 }}</span>
+                        <span class="thumb">
+                            <mat-icon>music_note</mat-icon>
+                            <img *ngIf="song.avatarSong" appHideOnError [src]="song.avatarSong" alt="" loading="lazy">
+                        </span>
+                        <span class="title">
+                            <b>{{ song.nameSong }}</b>
+                            <small *ngIf="singerName(song)">{{ singerName(song) }}</small>
+                        </span>
+                        <span class="likes"><mat-icon>favorite</mat-icon>{{ song.likeCount || 0 }}</span>
+                    </a>
+                </li>
+            </ol>
+        </section>
+
+        <section *ngIf="categories.length">
+            <div class="section-title">
+                <div>
+                    <h2>Thể loại</h2>
+                    <p class="muted">Nghe theo phong cách</p>
+                </div>
+                <a mat-button color="primary" routerLink="/page-category">Tất cả <mat-icon>chevron_right</mat-icon></a>
+            </div>
+            <div class="mini-tiles">
+                <a class="tile" *ngFor="let category of categories; trackBy: trackById"
+                   [style.background-color]="tileColor(category)"
+                   routerLink="/page-song" [queryParams]="{idCategory: category.id, name: category.nameCategory}">
+                    <img *ngIf="category.avatarCategory" appHideOnError [src]="category.avatarCategory" alt="" loading="lazy">
+                    <mat-icon class="tile-icon" aria-hidden="true">graphic_eq</mat-icon>
+                    <span class="tile-shade"></span>
+                    <span class="tile-text"><span class="tile-name">{{ category.nameCategory }}</span></span>
+                </a>
+            </div>
+        </section>
     </div>
+
+    <!-- Call to action -->
+    <section class="cta">
+        <div>
+            <h2>{{ isLogin ? 'Bạn có bài hát hay?' : 'Tham gia Melody' }}</h2>
+            <p>{{ isLogin
+                ? 'Chia sẻ bài hát, thêm ca sĩ và thể loại mới cho mọi người cùng nghe.'
+                : 'Tạo tài khoản miễn phí để thích bài hát và chia sẻ âm nhạc của bạn.' }}</p>
+        </div>
+        <a mat-flat-button *ngIf="isLogin" routerLink="/create-song"><mat-icon>add</mat-icon> Thêm bài hát</a>
+        <a mat-flat-button *ngIf="!isLogin" routerLink="/register"><mat-icon>person_add</mat-icon> Đăng ký ngay</a>
+    </section>
 </div>
-<iframe style="border-radius:12px"
-        src="https://open.spotify.com/embed/track/31VNCmwspR7nVJ6kruUuJt?utm_source=generator" width="100%" height="352"
-        frameBorder="0" allowfullscreen=""
-        allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>

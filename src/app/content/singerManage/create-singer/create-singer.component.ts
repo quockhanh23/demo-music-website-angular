@@ -1,45 +1,53 @@
-import {Component, OnInit} from '@angular/core';
+import {Component, ViewChild} from '@angular/core';
+import {NgForm} from '@angular/forms';
 import {Singer} from '../../../model/Singer';
 import {SingerService} from '../../../service/singer.service';
+import {errorMessage} from '../../../service/http-error';
+import {BannerType} from '../../../shared/ui/ui.module';
+import {UploadAvatarComponent} from '../../../shared/upload/upload-file.component';
 
 @Component({
   selector: 'app-create-singer',
-  templateUrl: './create-singer.component.html',
-  styleUrls: ['./create-singer.component.scss']
+  templateUrl: './create-singer.component.html'
 })
-export class CreateSingerComponent implements OnInit {
+export class CreateSingerComponent {
   form: any = {};
-  singer: Singer;
-  status = 'Please fill in the form to create Singer!';
-  idUser?: any;
+  status = '';
+  statusType: BannerType = 'info';
+  submitting = false;
+  readonly maxDate = new Date();
+
+  @ViewChild(UploadAvatarComponent) avatarUpload: UploadAvatarComponent;
 
   constructor(private singerService: SingerService) {
-    this.idUser = localStorage.getItem('idUser');
   }
 
-  success: any = {
-    message: 'yes'
-  };
-
-  ngOnInit(): void {
-  }
-
-  ngSubmit() {
-    this.singer = new Singer(
-      this.form.nameSinger,
-      this.form.birthDay,
-      this.form.description,
-      this.form.avatarSinger,
-    );
-    this.singerService.createSinger(this.singer, this.idUser).subscribe(data => {
-      if (JSON.stringify(data) == JSON.stringify(this.success)) {
-        this.status = 'Create Singer Success!';
-      }
+  ngSubmit(f: NgForm) {
+    if (!this.form.avatarSinger) {
+      this.setStatus('Vui lòng tải ảnh ca sĩ.', 'error');
+      return;
+    }
+    const singer = new Singer(this.form.stageName, this.form.realName, this.form.dateOfBirth,
+      this.form.description, this.form.avatarSinger);
+    this.submitting = true;
+    this.singerService.createSinger(singer).subscribe(() => {
+      this.submitting = false;
+      this.setStatus('Đã thêm ca sĩ.', 'success');
+      f.resetForm();
+      this.form = {};
+      this.avatarUpload.reset();
+    }, err => {
+      this.submitting = false;
+      this.setStatus(errorMessage(err), 'error');
     });
   }
 
-  onChangeAvatar($event) {
-    this.form.avatarSinger = $event;
+  onChangeAvatar(url: string) {
+    this.form.avatarSinger = url;
   }
 
+  private setStatus(message: string, type: BannerType) {
+    this.status = message;
+    this.statusType = type;
+  }
 }

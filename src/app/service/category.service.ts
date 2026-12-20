@@ -1,8 +1,10 @@
 import {Injectable} from '@angular/core';
 import {HttpClient} from '@angular/common/http';
-import {environment} from '../../environments/environment.prod';
+import {environment} from '../../environments/environment';
 import {Category} from '../model/Category';
 import {Observable} from 'rxjs';
+import {map} from 'rxjs/operators';
+import {Page} from '../model/Page';
 
 @Injectable({
   providedIn: 'root'
@@ -10,62 +12,40 @@ import {Observable} from 'rxjs';
 export class CategoryService {
 
   private API_CATEGORY = environment.API_LOCAL + 'categories';
-  token?: any;
 
   constructor(private http: HttpClient) {
-    this.token = localStorage.getItem('token');
   }
 
-  createCategory(category: Category, idUser: any): Observable<Category> {
-    return this.http.post<Category>(this.API_CATEGORY + `?idUser=${idUser}`, category, {
-      headers: {
-        Authorization: `Bearer ${this.token}`,
-      }
+  createCategory(category: Category): Observable<Category> {
+    return this.http.post<Category>(this.API_CATEGORY + '/createCategory', category);
+  }
+
+  /** Null when the page is empty (backend answers 204). */
+  getPageCategory(page: number, size: number): Observable<Page<Category> | null> {
+    return this.http.get<Page<Category>>(this.API_CATEGORY + '/getAllPage', {
+      params: {page: String(page), size: String(size)}
     });
   }
 
-  getPageCategory(request) {
-    const params = request;
-    return this.http.get(this.API_CATEGORY, {
-      params,
-      headers: {
-        Authorization: `Bearer ${this.token}`,
-      }
-    });
-  }
-
-  searchCategory(request, search) {
-    const params = request;
-    const nameCategory = search;
-    return this.http.get(this.API_CATEGORY + '/search/' + nameCategory, {
-      params,
-      headers: {
-        Authorization: `Bearer ${this.token}`,
-      }
+  searchCategory(keyword: string, page: number, size: number): Observable<Page<Category> | null> {
+    return this.http.get<Page<Category>>(this.API_CATEGORY + '/search', {
+      params: {keyword, page: String(page), size: String(size)}
     });
   }
 
   getListCategory(): Observable<Category[]> {
-    return this.http.get<Category[]>(this.API_CATEGORY + '/list', {
-      headers: {
-        Authorization: `Bearer ${this.token}`,
-      }
-    });
+    return this.getPageCategory(0, 1000).pipe(map(page => page ? page.content : []));
   }
 
-  editCategory(idCategory: any, idUser: any, category: Category): Observable<Category> {
-    return this.http.put<Category>(this.API_CATEGORY + `?idCategory=${idCategory}&idUser=${idUser}`, category, {
-      headers: {
-        Authorization: `Bearer ${this.token}`,
-      }
+  editCategory(idCategory: number, category: Category): Observable<Category> {
+    return this.http.put<Category>(this.API_CATEGORY + '/updateCategory', category, {
+      params: {idCategory: String(idCategory)}
     });
   }
 
   getCategoryById(id: number): Observable<Category> {
-    return this.http.get<Category>(`${this.API_CATEGORY}/${id}`, {
-      headers: {
-        Authorization: `Bearer ${this.token}`,
-      }
+    return this.http.get<Category>(this.API_CATEGORY + '/getDetailCategory', {
+      params: {idCategory: String(id)}
     });
   }
 }

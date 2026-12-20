@@ -1,55 +1,59 @@
-<div class="container">
-    <div class="row">
-        <div class="col-12" style="margin-top: 20px">
-            <mat-card style="margin: 50px 0">
-                <form class="create-song" #f="ngForm" (ngSubmit)="f.form.valid&&onSubmit()" novalidate>
-                    <mat-error class="alert alert-primary">{{status}}</mat-error>
-                    <mat-form-field style="width: 350px" appearance="outline">
-                        <mat-label>Name Song:</mat-label>
-                        <input matInput  name="nameSong" [(ngModel)]="form.nameSong" #nameSong="ngModel" required>
-                        <mat-error *ngIf="nameSong.hasError('required')"> The name Song is required!</mat-error>
-                    </mat-form-field><br>
-                    <mat-form-field style="width: 350px" appearance="fill">
-                        <mat-label>Lyrics:</mat-label>
-                        <textarea matInput  name="lyrics" [(ngModel)]="form.lyrics" #lyrics="ngModel" required></textarea>
-                        <mat-error *ngIf="lyrics.hasError('required')"> The name Song is required!</mat-error>
-                    </mat-form-field><br>
-                    <mat-label>Select Category</mat-label><br>
-                    <mat-form-field style="width: 350px" appearance="outline">
-                        <mat-label>Category: </mat-label>
-                        <mat-select [formControl]="categoryControl" required [(ngModel)]="form.category" >
-                            <mat-option *ngFor="let listCTG of listCTGS" [value]="listCTG">
-                                {{listCTG.nameCategory}}
-                            </mat-option>
-                        </mat-select>
-                        <mat-error *ngIf="categoryControl.hasError('required')">Please choose an animal</mat-error>
-                        <mat-hint>{{categoryControl.value?.id}}</mat-hint>
-                    </mat-form-field><br>
-                    <!--SINGER -->
-                    <mat-label>Select Singer</mat-label><br>
-                    <mat-form-field style="width: 350px" appearance="outline">
-                        <mat-label>Singer: </mat-label>
-                        <mat-select multiple [(ngModel)]="form.singerList" name="singerList">
-                            <mat-option *ngFor="let singer of listSinger" [value]="singer">{{singer.nameSinger}}</mat-option>
-                        </mat-select>
-                    </mat-form-field><br>
-                    <mat-label>Select Band</mat-label><br>
-                    <mat-form-field style="width: 350px" appearance="outline">
-                        <mat-label>Band: </mat-label>
-                        <mat-select  multiple [(ngModel)]="form.bandList" name="bandList">
-                            <mat-option *ngFor="let band of listBand" [value]="band">{{band.nameBand}}</mat-option>
-                        </mat-select>
-                    </mat-form-field><br>
-                    <mat-error  >Upload Avatar Song: </mat-error>
-                    <app-upload-avatar (giveURLtoCreate)="onChangeAvatar($event)"></app-upload-avatar>
-                    <mat-error >Upload File Mp3: </mat-error>
-                    <app-upload-file (giveURLtoCreate)="onChangeFileMp3($event)"></app-upload-file>
-                    <button mat-stroked-button color="accent" class="mat-button-toggle-group btn-outline-primary">Create Category
-                        <mat-icon color="accent" matSuffix>add_circle_outline</mat-icon>
-                    </button>
-                </form>
+<div class="form-page wide">
+    <app-back-button fallback="/page-song"></app-back-button>
+    <mat-card class="form-card">
+        <h1 class="form-title">Thêm bài hát</h1>
+        <p class="form-subtitle muted">Điền thông tin, chọn ảnh bìa và tải file nhạc lên.</p>
 
-            </mat-card>
-        </div>
-    </div>
+        <app-banner [message]="status" [type]="statusType"></app-banner>
+
+        <form #f="ngForm" (ngSubmit)="f.form.valid && onSubmit(f)" novalidate>
+            <div class="split-form">
+                <div class="cover-col">
+                    <span class="field-label">Ảnh bìa</span>
+                    <app-upload-avatar variant="cover" label="Chọn ảnh bìa"
+                                       (giveURLtoCreate)="onChangeAvatar($event)"></app-upload-avatar>
+                    <p class="hint muted">Ảnh vuông sẽ hiển thị đẹp nhất. Không bắt buộc.</p>
+                </div>
+
+                <div class="fields-col">
+                    <mat-form-field appearance="outline">
+                        <mat-label>Tên bài hát</mat-label>
+                        <input matInput name="nameSong" [(ngModel)]="form.nameSong" #nameSong="ngModel" required maxlength="150">
+                        <mat-error *ngIf="nameSong.hasError('required')">Vui lòng nhập tên bài hát</mat-error>
+                    </mat-form-field>
+
+                    <div class="field-row">
+                        <mat-form-field appearance="outline">
+                            <mat-label>Thể loại</mat-label>
+                            <mat-select name="idCategory" required [(ngModel)]="form.idCategory" #idCategory="ngModel">
+                                <mat-option *ngFor="let category of listCTGS" [value]="category.id">{{ category.nameCategory }}</mat-option>
+                            </mat-select>
+                            <mat-error *ngIf="idCategory.hasError('required')">Vui lòng chọn thể loại</mat-error>
+                            <mat-hint *ngIf="!listCTGS.length">Chưa có thể loại — <a routerLink="/create-category">thêm mới</a></mat-hint>
+                        </mat-form-field>
+
+                        <mat-form-field appearance="outline">
+                            <mat-label>Ca sĩ</mat-label>
+                            <mat-select name="idSinger" [(ngModel)]="form.idSinger">
+                                <mat-option [value]="null">— Không chọn —</mat-option>
+                                <mat-option *ngFor="let singer of listSinger" [value]="singer.id">{{ singer.stageName || singer.realName }}</mat-option>
+                            </mat-select>
+                            <mat-hint>Không bắt buộc · <a routerLink="/create-singer">thêm ca sĩ</a></mat-hint>
+                        </mat-form-field>
+                    </div>
+
+                    <span class="field-label">File nhạc <span class="required">*</span></span>
+                    <app-upload-file variant="box" accept="audio/*" folder="songs" label="Chọn file nhạc"
+                                     (giveURLtoCreate)="onChangeFileMp3($event)"></app-upload-file>
+                </div>
+            </div>
+
+            <div class="form-actions end">
+                <a mat-stroked-button routerLink="/page-song">Huỷ</a>
+                <button mat-flat-button color="primary" type="submit" [disabled]="submitting">
+                    <mat-icon>library_add</mat-icon> Thêm bài hát
+                </button>
+            </div>
+        </form>
+    </mat-card>
 </div>

@@ -1,48 +1,68 @@
-<nav>
-    <div class="topnav" id="myTopnav">
-        <a routerLink="" class="active">Trang chủ</a>
-        <div *ngIf="!isLogin">
-            <a routerLink="register">Đăng ký</a>
-            <a routerLink="login">Đăng nhập</a>
+<mat-toolbar color="primary" class="navbar mat-elevation-z4">
+    <div class="navbar-inner">
+        <!-- Small screens: everything goes into one menu -->
+        <button mat-icon-button class="show-small" [matMenuTriggerFor]="mobileMenu" aria-label="Mở menu">
+            <mat-icon>menu</mat-icon>
+        </button>
 
-        </div>
-        <div *ngIf="isLogin">
-            <a routerLink="create-category" aria-label="Angular Material">
-                <span>Thêm Thể loại</span>
-            </a>
-            <a routerLink="page-song" aria-label="Angular Material">
-                <span>Danh sách bài hát</span>
-            </a>
-            <a routerLink="page-category" aria-label="Angular Material">
-                <span>Thể loại</span>
-            </a>
-            <a routerLink="create-song" aria-label="Angular Material">
-                <span>Thêm bài hát</span>
-                <mat-icon color="accent" matSuffix>library_music</mat-icon>
-            </a>
-            <a routerLink="create-singer" aria-label="Angular Material">
-                <span>Thêm ca sĩ</span>
-                <mat-icon color="accent" matSuffix>support_agent</mat-icon>
-            </a>
-            <a routerLink="create-band" aria-label="Angular Material">
-                <span>Thêm ban nhạc</span>
-                <mat-icon color="accent" matSuffix>support_agent</mat-icon>
-            </a>
-        </div>
-        <div class="flex-spacer"></div>
-        <div align="right" style="margin-top: 10px; margin-right: 10px">
-            <sub *ngIf="isLogin">
-                <sub>
-                    <sub>
-                        <span [routerLink]="['/detailUser', idUser]" style="margin-right: 20px; font-size: 25px"
-                              class="material-icons">account_circle</span>
-                        <span style="margin-right: 20px; font-size: 25px"
-                              class="material-icons">logout</span>
-                    </sub>
-                </sub>
-            </sub>
-            <app-theme-picker></app-theme-picker>
-        </div>
-        <a href="javascript:void(0);" class="icon" onclick="myFunction()">&#9776;</a>
+        <a class="brand" routerLink="/">
+            <mat-icon>graphic_eq</mat-icon>
+            <span>Melody</span>
+        </a>
+
+        <nav class="nav-links hide-small">
+            <a mat-button *ngFor="let link of links" [routerLink]="link.path"
+               routerLinkActive="active" [routerLinkActiveOptions]="{exact: link.exact}">{{ link.label }}</a>
+            <button mat-button *ngIf="isLogin" [matMenuTriggerFor]="createMenu">
+                <mat-icon>add</mat-icon> Tạo mới
+            </button>
+        </nav>
+
+        <span class="spacer"></span>
+
+        <app-theme-picker></app-theme-picker>
+
+        <ng-container *ngIf="isLogin; else guest">
+            <button mat-button class="user-button" [matMenuTriggerFor]="userMenu">
+                <mat-icon>account_circle</mat-icon>
+                <span class="hide-small">{{ name }}</span>
+            </button>
+        </ng-container>
+        <ng-template #guest>
+            <a mat-button routerLink="/login" class="hide-small">Đăng nhập</a>
+            <a mat-stroked-button routerLink="/register" class="register-button">Đăng ký</a>
+        </ng-template>
     </div>
-</nav>
+</mat-toolbar>
+
+<mat-menu #createMenu="matMenu">
+    <a mat-menu-item *ngFor="let link of createLinks" [routerLink]="link.path">
+        <mat-icon>{{ link.icon }}</mat-icon><span>{{ link.label }}</span>
+    </a>
+</mat-menu>
+
+<mat-menu #userMenu="matMenu" xPosition="before">
+    <a mat-menu-item [routerLink]="['/detailUser', idUser]">
+        <mat-icon>person</mat-icon><span>Trang cá nhân</span>
+    </a>
+    <mat-divider></mat-divider>
+    <button mat-menu-item (click)="logout()">
+        <mat-icon>logout</mat-icon><span>Đăng xuất</span>
+    </button>
+</mat-menu>
+
+<mat-menu #mobileMenu="matMenu">
+    <a mat-menu-item *ngFor="let link of links" [routerLink]="link.path">
+        <mat-icon>{{ link.icon }}</mat-icon><span>{{ link.label }}</span>
+    </a>
+    <ng-container *ngIf="isLogin; else mobileGuest">
+        <mat-divider></mat-divider>
+        <a mat-menu-item *ngFor="let link of createLinks" [routerLink]="link.path">
+            <mat-icon>add</mat-icon><span>Tạo {{ link.label | lowercase }}</span>
+        </a>
+    </ng-container>
+    <ng-template #mobileGuest>
+        <mat-divider></mat-divider>
+        <a mat-menu-item routerLink="/login"><mat-icon>login</mat-icon><span>Đăng nhập</span></a>
+    </ng-template>
+</mat-menu>

@@ -1,38 +1,67 @@
-<div class="container">
-    <div class="row" style="height: 150px"></div>
-    <div class="row">
-        <div class="col-12" style="margin-top: 20px">
-            <!--            <mat-error *ngIf="checkDelete" class="alert alert-primary">{{status}}</mat-error>-->
-            <mat-card style="margin: 50px 0">
-                <mat-card-title align="center" class="alert alert-primary">PAGE CATEGORY</mat-card-title>
-                <div class="search">
-                    <mat-form-field style="width: 350px" appearance="outline">
-                        <mat-label>Search Category</mat-label>
-                        <input matInput [(ngModel)]="searchText" placeholder="Search category ...">
-                        <mat-icon color="accent" matSuffix>search</mat-icon>
-                    </mat-form-field>
-                </div>
-                <div class="row">
-                    <div class="column" *ngFor="let category of categorys| filter: searchText">
-                        <button mat-icon-button color="primary" [routerLink]="['/update-category/',category.id]" aria-label="Example icon button with a home icon">
-                            <mat-icon>edit</mat-icon>
-                        </button>
-                        <!--                        <button mat-icon-button (click)="openDialog(user.id)">-->
-                        <!--                            <mat-icon color="warn">delete</mat-icon>-->
-                        <!--                        </button>-->
-                        <!--                        <button [routerLink]="['/change-role/',user.id]" mat-icon-button color="primary">-->
-                        <!--                            <mat-icon>edit</mat-icon>-->
-                        <!--                        </button>-->
-                        <div class="card">
-                            <i style="font-size: 1.5vw; color: crimson">{{category.nameCategory}}</i>
-                            <img class="img" [src]="category.avatarCategory">
-                        </div>
-                    </div>
-                </div>
-                <mat-paginator [pageSizeOptions]="[3,15,30,90]" [length]="totalElements"
-                               (page)="nextPage($event)"></mat-paginator>
-            </mat-card>
+<div class="page">
+    <header class="page-header">
+        <div>
+            <h1>Thể loại</h1>
+            <p class="muted">
+                <ng-container *ngIf="!loading || totalElements">{{ totalElements }} thể loại</ng-container>
+                <ng-container *ngIf="searchText"> · kết quả cho “{{ searchText }}”</ng-container>
+            </p>
         </div>
+        <a mat-flat-button color="primary" *ngIf="isLogin" routerLink="/create-category" class="add-button">
+            <mat-icon>add</mat-icon> Thêm thể loại
+        </a>
+    </header>
+
+    <mat-form-field class="search-field" appearance="outline">
+        <mat-icon matPrefix>search</mat-icon>
+        <input matInput [(ngModel)]="searchText" (ngModelChange)="onSearch($event)"
+               placeholder="Tìm thể loại" aria-label="Tìm thể loại">
+        <button mat-icon-button matSuffix *ngIf="searchText" (click)="clearSearch()" aria-label="Xoá tìm kiếm">
+            <mat-icon>close</mat-icon>
+        </button>
+    </mat-form-field>
+
+    <app-banner [message]="status" type="error"></app-banner>
+
+    <!-- First load: placeholders keep the page height steady -->
+    <div class="tile-grid" *ngIf="loading && !categorys.length">
+        <div class="tile skeleton" *ngFor="let s of skeletons"></div>
     </div>
-    <div class="row" style="height: 150px"></div>
+
+    <div class="tile-grid" *ngIf="categorys.length" [class.dimmed]="loading">
+        <a class="tile" *ngFor="let category of categorys; trackBy: trackById"
+           [style.background-color]="tileColor(category)"
+           routerLink="/page-song" [queryParams]="{idCategory: category.id, name: category.nameCategory}">
+            <img *ngIf="category.avatarCategory" appHideOnError [src]="category.avatarCategory" alt="" loading="lazy">
+            <mat-icon class="tile-icon" aria-hidden="true">graphic_eq</mat-icon>
+            <span class="tile-shade"></span>
+            <span class="tile-text">
+                <span class="tile-name" [title]="category.nameCategory">{{ category.nameCategory }}</span>
+                <span class="tile-count">
+                    <ng-container *ngIf="songCounts[category.id] !== undefined; else counting">
+                        {{ songCounts[category.id] }} bài hát
+                    </ng-container>
+                    <ng-template #counting>&nbsp;</ng-template>
+                </span>
+            </span>
+            <span class="tile-play" aria-hidden="true"><mat-icon>play_arrow</mat-icon></span>
+            <a mat-icon-button class="tile-edit" *ngIf="isLogin"
+               [routerLink]="['/update-category', category.id]" (click)="$event.stopPropagation()"
+               title="Sửa thể loại" aria-label="Sửa thể loại">
+                <mat-icon>edit</mat-icon>
+            </a>
+        </a>
+    </div>
+
+    <div class="empty-state" *ngIf="!loading && !categorys.length && !status">
+        <mat-icon>{{ searchText ? 'search_off' : 'category' }}</mat-icon>
+        <p>{{ searchText ? 'Không tìm thấy thể loại phù hợp.' : 'Chưa có thể loại nào.' }}</p>
+        <button mat-stroked-button *ngIf="searchText" class="empty-action" (click)="clearSearch()">Xoá tìm kiếm</button>
+        <a mat-flat-button color="primary" *ngIf="!searchText && isLogin" class="empty-action"
+           routerLink="/create-category">Thêm thể loại đầu tiên</a>
+    </div>
+
+    <mat-paginator *ngIf="totalElements > pageSize || pageIndex > 0"
+                   [length]="totalElements" [pageIndex]="pageIndex" [pageSize]="pageSize"
+                   [pageSizeOptions]="[12, 24, 48]" (page)="nextPage($event)"></mat-paginator>
 </div>

@@ -1,7 +1,8 @@
 export interface User {
-  name?: string;
+  id?: number;
+  fullName?: string;
   username?: string;
-  email?: string;
-  encode?: string;
   avatar?: string;
+  roles?: string[];
+  createdAt?: string;
 }

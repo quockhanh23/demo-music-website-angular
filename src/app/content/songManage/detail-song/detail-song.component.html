@@ -1,231 +1,130 @@
-<div class="container">
-    <div class="row">
-        <div class="col-12" style="margin-top: 20px">
-            <mat-card style="margin: 50px 0">
-                <div class="container">
-                    <div class="row">
-                        <div class="col-12"
-                             style="margin: 50px 0; border: 2px solid #BBBBBB; padding: 50px; border-radius: 5px">
-                            <b style="color: #f92672">Name Song: <i style="color: #003bfe"> {{songDetail.song.nameSong}}</i>
-                            </b><br>
+<!-- Header band: the cover, blurred, as backdrop -->
+<section class="song-hero" [class.has-cover]="song?.avatarSong">
+    <div class="backdrop" aria-hidden="true">
+        <img *ngIf="song?.avatarSong" appHideOnError [src]="song.avatarSong" alt="">
+    </div>
 
-                            <b style="color: #f92672">Singer:
-                                    <i *ngFor="let si of songDetail.song.singerList; let a = index" style="color: #003bfe"><i *ngIf="a>0">-&nbsp;</i>{{si.nameSinger}} </i>
-                            </b><br>
-                            <b style="color: #f92672" *ngFor="let band of songDetail.song.bandList; let a = index">Band:
-                                <i  style="color: #003bfe"><i *ngIf="a>0">-&nbsp;</i>{{band.nameBand}} </i>
-                            </b>
-                            <img class="img" [src]="songDetail.song.avatarSong">
+    <div class="hero-inner">
+        <app-back-button fallback="/page-song"></app-back-button>
 
-<!--                                <button [ngClass]="{'test': newColor}" (click)="toggleColor()" mat-fab>-->
-<!--                                    <mat-icon color="accent" matSuffix>heart</mat-icon>-->
-<!--                                </button>-->
-<!--                                <button mat-icon-button [ngClass]="{'test': newColor}" (click)="toggleColor()" >-->
-<!--                                    <mat-icon  [ngClass]="{'test': newColor}" >favorite</mat-icon>-->
-<!--                                </button>-->
+        <div class="hero-grid" *ngIf="song; else heroPlaceholder">
+            <div class="cover">
+                <mat-icon>music_note</mat-icon>
+                <img *ngIf="song.avatarSong" appHideOnError [src]="song.avatarSong" [alt]="song.nameSong">
+            </div>
 
-                            <button mat-fab  [ngClass]="{'test': newColor}" (click)="toggleColor()">{{songDetail.song.likeSong}}
-                                <mat-icon *ngIf="!newColor" color="primary">favorite</mat-icon>
-                                <mat-icon *ngIf="newColor" color="accent">favorite</mat-icon>
-                            </button>
-                            <div class="row justify-contents-around">
-                                <div class="col py-3 pl-3">
-                                    <div class="col">
-                                        <h6>Controls</h6>
-                                        <div class="d-flex flex-row px-3">
-                                            <mat-checkbox (change)="changeMsaapDisplayTitle($event)"
-                                                          [checked]="msaapDisplayTitle"
-                                                          class="px-3 mat-advanced-player-display-title">
-                                            </mat-checkbox>
-                                            displayTitle: {{msaapDisplayTitle}}
-                                        </div>
-                                        <!--                                        <div class="d-flex flex-row px-3">-->
-                                        <!--                                            <mat-checkbox (change)="changeMsaapDisplayPlayList($event)" [checked]="msaapDisplayPlayList"-->
-                                        <!--                                                          [disabled]="msaapPlaylist.length==1" class="px-3 mat-advanced-player-display-playlist">-->
-                                        <!--                                            </mat-checkbox>-->
-                                        <!--                                            displayPlayList: {{msaapDisplayPlayList}}-->
-                                        <!--                                        </div>-->
-                                        <!--                                        <div class="d-flex flex-row px-3">-->
-                                        <!--                                            <mat-checkbox (change)="changeMsaapDisablePositionSlider($event)" [checked]="msaapDisablePositionSlider"-->
-                                        <!--                                                          class="px-3 mat-basic-player-display-title">-->
-                                        <!--                                            </mat-checkbox>-->
-                                        <!--                                            disablePositionSlider: {{msaapDisablePositionSlider}}-->
-                                        <!--                                        </div>-->
-                                        <div class="d-flex flex-row px-3">
-                                            <mat-checkbox (change)="changeMsaapDisplayVolumeControls($event)"
-                                                          [checked]="msaapDisplayVolumeControls"
-                                                          class="px-3 mat-basic-player-display-title">
-                                            </mat-checkbox>
-                                            displayVolumeControls: {{msaapDisplayVolumeControls}}
-                                        </div>
-                                        <div class="d-flex flex-row px-3">
-                                            <mat-checkbox (change)="changeMsaapDisplayRepeatControls($event)"
-                                                          [checked]="msaapDisplayRepeatControls"
-                                                          class="px-3 mat-basic-player-display-title">
-                                            </mat-checkbox>
-                                            displayRepeatControls: {{msaapDisplayRepeatControls}}
-                                        </div>
-                                        <!--                                        <div class="d-flex flex-row px-3">-->
-                                        <!--                                            <mat-checkbox (change)="changeMsaapDisplayArtist($event)" [checked]="msaapDisplayArtist"-->
-                                        <!--                                                          class="px-3 mat-basic-player-display-title">-->
-                                        <!--                                            </mat-checkbox>-->
-                                        <!--                                            displayArtist: {{msaapDisplayArtist}}-->
-                                        <!--                                        </div>-->
-                                        <!--                                        <div class="d-flex flex-row px-3">-->
-                                        <!--                                            <mat-checkbox (change)="changeMsaapDisplayDuration($event)" [checked]="msaapDisplayDuration"-->
-                                        <!--                                                          class="px-3 mat-basic-player-display-title">-->
-                                        <!--                                            </mat-checkbox>-->
-                                        <!--                                            displayDuration: {{msaapDisplayDuration}}-->
-                                        <!--                                        </div>-->
-                                    </div>
-                                    <!--                                    <div class="col py-3">-->
-                                    <!--                                        <h6>Data</h6>-->
-                                    <!--                                        <div class="px-3 py-1">-->
-                                    <!--                                            <button mat-stroked-button (click)="setSingleTrack()">Set Single Track</button>-->
-                                    <!--                                        </div>-->
-                                    <!--                                        <div class="px-3">-->
-                                    <!--                                            <button mat-stroked-button (click)="appendTracksToPlaylist()"-->
-                                    <!--                                                    [disabled]="appendTracksToPlaylistDisable">Append Tracks To Playlist</button>-->
-                                    <!--                                        </div>-->
-                                    <!--                                    </div>-->
-                                    <div class="col">
-                                        <h6>Logging</h6>
-                                        <!--                                        <p class="px-3">-->
-                                        <!--                                            <button (click)="logCurrentTrack()" mat-stroked-button>Log Current-->
-                                        <!--                                                Track-->
-                                        <!--                                            </button>-->
-                                        <!--                                            {{currentTrack?.title}}-->
-                                        <!--                                        </p>-->
-                                        <p class="px-3">
-                                            <button (click)="logCurrentTime()" mat-stroked-button>Log Current
-                                                Time
-                                            </button>
-                                            {{currentTime}}
-                                        </p>
-                                        <!--                                        <p class="px-3">-->
-                                        <!--                                            <button (click)="consoleLogCurrentData()" mat-stroked-button>Console Log Current-->
-                                        <!--                                                Data-->
-                                        <!--                                            </button>-->
-                                        <!--                                        </p>-->
-                                    </div>
-                                </div>
-                                <div class="col">
-                                    <ngx-audio-player #player (trackEnded)="onEnded($event)" [autoPlay]="false"
-                                                      [displayPlaylist]="msaapDisplayPlayList"
-                                                      [tableHeader]="singerTrack" [titleHeader]="singerTrack"
-                                                      [artistHeader]="msaapArtistHeader"
-                                                      [durationHeader]="msaapDurationHeader"
-                                                      [displayTitle]="msaapDisplayTitle"
-                                                      [displayVolumeControls]="msaapDisplayVolumeControls"
-                                                      [displayRepeatControls]="msaapDisplayRepeatControls"
-                                                      [disablePositionSlider]="msaapDisablePositionSlider"
-                                                      [displayArtist]="singerTrack"
-                                                      [displayDuration]="msaapDisplayDuration" [expanded]="true"
-                                                      [pageSizeOptions]="pageSizeOptions" [playlist]="singerTrack">
-                                    </ngx-audio-player>
-                                </div>
-                                <!--                                <marquee><mat-card-title style="color: #ff03cc">{{song.lyrics}}</mat-card-title> </marquee>-->
-                                <div class="container-audio">
-                                    <div class="colum1">
-                                        <div class="row"></div>
-                                    </div>
-                                    <div class="colum1">
-                                        <div class="row"></div>
-                                    </div>
-                                    <div class="colum1">
-                                        <div class="row"></div>
-                                    </div>
-                                    <div class="colum1">
-                                        <div class="row"></div>
-                                    </div>
-                                    <div class="colum1">
-                                        <div class="row"></div>
-                                    </div>
-                                    <div class="colum1">
-                                        <div class="row"></div>
-                                    </div>
-                                    <div class="colum1">
-                                        <div class="row"></div>
-                                    </div>
-                                    <div class="colum1">
-                                        <div class="row"></div>
-                                    </div>
-                                    <div class="colum1">
-                                        <div class="row"></div>
-                                    </div>
-                                    <div class="colum1">
-                                        <div class="row"></div>
-                                    </div>
-                                    <div class="colum1">
-                                        <div class="row"></div>
-                                    </div>
-                                    <div class="colum1">
-                                        <div class="row"></div>
-                                    </div>
-                                    <div class="colum1">
-                                        <div class="row"></div>
-                                    </div>
-                                    <div class="colum1">
-                                        <div class="row"></div>
-                                    </div>
-                                    <div class="colum1">
-                                        <div class="row"></div>
-                                    </div>
-                                    <div class="colum1">
-                                        <div class="row"></div>
-                                    </div>
-                                    <div class="colum1">
-                                        <div class="row"></div>
-                                    </div>
-                                    <div class="colum1">
-                                        <div class="row"></div>
-                                    </div>
-                                    <div class="colum1">
-                                        <div class="row"></div>
-                                    </div>
-                                    <div class="colum1">
-                                        <div class="row"></div>
-                                    </div>
-                                    <div class="colum1">
-                                        <div class="row"></div>
-                                    </div>
-                                    <div class="colum1">
-                                        <div class="row"></div>
-                                    </div>
-                                    <div class="colum1">
-                                        <div class="row"></div>
-                                    </div>
-                                    <div class="colum1">
-                                        <div class="row"></div>
-                                    </div>
-                                    <div class="colum1">
-                                        <div class="row"></div>
-                                    </div>
-                                    <div class="colum1">
-                                        <div class="row"></div>
-                                    </div>
-                                    <div class="colum1">
-                                        <div class="row"></div>
-                                    </div>
-                                    <div class="colum1">
-                                        <div class="row"></div>
-                                    </div>
-                                    <div class="colum1">
-                                        <div class="row"></div>
-                                    </div>
-                                    <!--                                    <div class="colum1">-->
-                                    <!--                                        <div class="row"></div>-->
-                                    <!--                                    </div>-->
-                                    <!--                            <div class="colum1">-->
-                                    <!--                                <div class="row"></div>-->
-                                    <!--                            </div>-->
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+            <div class="info">
+                <span class="kind">Bài hát</span>
+                <h1 [title]="song.nameSong">{{ song.nameSong }}</h1>
+
+                <div class="meta">
+                    <span class="meta-singer" *ngIf="singer">
+                        <span class="singer-avatar">
+                            <mat-icon>person</mat-icon>
+                            <img *ngIf="singer.avatarSinger" appHideOnError [src]="singer.avatarSinger" alt="">
+                        </span>
+                        <b>{{ singer.stageName || singer.realName }}</b>
+                    </span>
+                    <a *ngIf="category" class="meta-item" routerLink="/page-song"
+                       [queryParams]="{idCategory: category.id, name: category.nameCategory}">
+                        <mat-icon>category</mat-icon>{{ category.nameCategory }}
+                    </a>
+                    <span class="meta-item"><mat-icon>favorite</mat-icon>{{ likeCount }} lượt thích</span>
+                    <span class="meta-item" *ngIf="song.createdAt">
+                        <mat-icon>event</mat-icon>{{ song.createdAt | date:'dd/MM/yyyy' }}
+                    </span>
                 </div>
 
-            </mat-card>
+                <div class="actions">
+                    <button mat-flat-button class="like-button" [class.liked]="liked" [disabled]="liking"
+                            (click)="toggleLike()" [attr.aria-pressed]="liked">
+                        <mat-icon>{{ liked ? 'favorite' : 'favorite_border' }}</mat-icon>
+                        {{ liked ? 'Đã thích' : 'Thích' }}
+                    </button>
+                    <button mat-stroked-button class="ghost-button" (click)="share()">
+                        <mat-icon>{{ copied ? 'check' : 'link' }}</mat-icon>
+                        {{ copied ? 'Đã sao chép' : 'Chia sẻ' }}
+                    </button>
+                    <a mat-stroked-button class="ghost-button" *ngIf="song.mp3Url" [href]="song.mp3Url"
+                       target="_blank" rel="noopener" download>
+                        <mat-icon>download</mat-icon> Tải về
+                    </a>
+                </div>
+            </div>
         </div>
+
+        <ng-template #heroPlaceholder>
+            <div class="hero-grid" *ngIf="loading" aria-busy="true">
+                <div class="cover skeleton-dark"></div>
+                <div class="info">
+                    <span class="skeleton-dark line short"></span>
+                    <span class="skeleton-dark line title"></span>
+                    <span class="skeleton-dark line"></span>
+                </div>
+            </div>
+        </ng-template>
+    </div>
+</section>
+
+<div class="page song-body">
+    <app-banner [message]="status" type="error"></app-banner>
+
+    <div class="body-grid" *ngIf="song">
+        <div class="main-col">
+            <section class="panel player-panel">
+                <h2 class="panel-title"><mat-icon>headphones</mat-icon> Nghe nhạc</h2>
+                <ngx-audio-player [playlist]="playlist" [autoPlay]="false"
+                                  [displayPlaylist]="false" [displayTitle]="true"
+                                  [displayVolumeControls]="true" [displayRepeatControls]="true"
+                                  [displayArtist]="false" [displayDuration]="false"
+                                  [expanded]="true" [pageSizeOptions]="[1]"></ngx-audio-player>
+            </section>
+
+            <section class="panel" *ngIf="singer">
+                <h2 class="panel-title"><mat-icon>mic</mat-icon> Về ca sĩ</h2>
+                <div class="singer">
+                    <span class="singer-photo">
+                        <mat-icon>person</mat-icon>
+                        <img *ngIf="singer.avatarSinger" appHideOnError [src]="singer.avatarSinger" alt="">
+                    </span>
+                    <div class="singer-text">
+                        <h3>{{ singer.stageName || singer.realName }}</h3>
+                        <p class="muted singer-facts">
+                            <span *ngIf="singer.realName && singer.realName !== singer.stageName">Tên thật: {{ singer.realName }}</span>
+                            <span *ngIf="singer.dateOfBirth">Sinh ngày {{ singer.dateOfBirth | date:'dd/MM/yyyy' }}</span>
+                        </p>
+                        <p class="singer-desc" *ngIf="singer.description">{{ singer.description }}</p>
+                        <p class="singer-desc muted" *ngIf="!singer.description">Chưa có giới thiệu.</p>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <aside class="panel side-col">
+            <h2 class="panel-title"><mat-icon>queue_music</mat-icon> Cùng thể loại</h2>
+            <ol class="related" *ngIf="related.length; else noRelated">
+                <li *ngFor="let item of related; trackBy: trackById">
+                    <a [routerLink]="['/detail-song', item.id]">
+                        <span class="thumb">
+                            <mat-icon>music_note</mat-icon>
+                            <img *ngIf="item.avatarSong" appHideOnError [src]="item.avatarSong" alt="" loading="lazy">
+                            <span class="thumb-play"><mat-icon>play_arrow</mat-icon></span>
+                        </span>
+                        <span class="title">
+                            <b>{{ item.nameSong }}</b>
+                            <small>{{ singerName(item) || 'Chưa rõ ca sĩ' }}</small>
+                        </span>
+                        <span class="likes"><mat-icon>favorite</mat-icon>{{ item.likeCount || 0 }}</span>
+                    </a>
+                </li>
+            </ol>
+            <ng-template #noRelated>
+                <p class="muted no-related">Chưa có bài hát nào khác trong thể loại này.</p>
+            </ng-template>
+            <a mat-stroked-button class="see-all" *ngIf="category" routerLink="/page-song"
+               [queryParams]="{idCategory: category.id, name: category.nameCategory}">
+                Xem tất cả {{ category.nameCategory }}
+            </a>
+        </aside>
     </div>
 </div>

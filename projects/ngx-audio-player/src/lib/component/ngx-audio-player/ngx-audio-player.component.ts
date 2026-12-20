@@ -71,6 +71,8 @@ export class AudioPlayerComponent implements OnInit, OnChanges {
     || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
 
   loaderDisplay = false;
+  /** Set when the current track's file cannot be loaded (bad URL, deleted file, unsupported format). */
+  loadError = false;
   isPlaying = false;
   currentTime = 0;
   volume = 0.1;
@@ -111,12 +113,13 @@ export class AudioPlayerComponent implements OnInit, OnChanges {
       //     this.player.nativeElement.pause();
       // }
     });
-    this.player.nativeElement.addEventListener('volume', () => {
-      this.volume = Math.floor(this.player.nativeElement.volume);
+    this.player.nativeElement.addEventListener('volumechange', () => {
+      this.volume = this.player.nativeElement.volume;
     });
     if (!this.iOS) {
       this.player.nativeElement.addEventListener('loadstart', () => {
         this.loaderDisplay = true;
+        this.loadError = false;
       });
     }
     this.player.nativeElement.addEventListener('loadedmetadata', () => {
@@ -126,11 +129,20 @@ export class AudioPlayerComponent implements OnInit, OnChanges {
     this.player.nativeElement.addEventListener('ended', () => {
       this.trackEnded.next('ended');
     });
+    // Without this the loader spins forever when the file cannot be loaded.
+    this.player.nativeElement.addEventListener('error', () => {
+      if (!this.player.nativeElement.getAttribute('src')) {
+        return; // no track yet: nothing failed
+      }
+      this.loaderDisplay = false;
+      this.isPlaying = false;
+      this.loadError = true;
+    });
 
   }
 
   playBtnHandler(): void {
-    if (this.loaderDisplay) {
+    if (this.loaderDisplay || this.loadError) {
       return;
     }
     if (this.player.nativeElement.paused) {
@@ -139,7 +151,6 @@ export class AudioPlayerComponent implements OnInit, OnChanges {
       } else {
         this.player.nativeElement.currentTime = this.currentTime;
       }
-      console.log('truoc goi paly 4');
       this.player.nativeElement.play();
     } else {
       this.currentTime = this.player.nativeElement.currentTime;
@@ -148,15 +159,16 @@ export class AudioPlayerComponent implements OnInit, OnChanges {
   }
 
   play(track?: Track): void {
-    console.log('Play ---->');
     if (track) {
       this.startOffset = track.startOffset || 0;
       this.endOffset = track.endOffset || 0;
     }
 
     setTimeout(() => {
-      console.log('truoc goi paly 5');
-      this.player.nativeElement.play();
+      const result = this.player.nativeElement.play();
+      if (result && result.catch) {
+        result.catch(err => console.warn('Audio playback was not started:', err && err.message));
+      }
     }, 50);
 
   }
@@ -170,8 +182,6 @@ export class AudioPlayerComponent implements OnInit, OnChanges {
   }
 
   toggleRepeat() {
-    console.log('repeat == ', this.repeat);
-    console.log('track.lenth == ', this.tracks.length);
     if (this.repeat === 'none') {
       this.repeat = 'all';
     } else if (this.repeat === 'all') {
@@ -193,6 +203,8 @@ export class AudioPlayerComponent implements OnInit, OnChanges {
   ngOnInit() {
 
     this.bindPlayerEvent();
+    // Apply the initial volume to the element so the slider and the real volume agree.
+    this.player.nativeElement.volume = this.volume;
 
     // auto play next track
     this.player.nativeElement.addEventListener('ended', () => {
@@ -200,7 +212,6 @@ export class AudioPlayerComponent implements OnInit, OnChanges {
         if (this.repeat === 'all') {
           this.nextSong();
         } else if (this.repeat === 'one') {
-          console.log('repeat === ');
           this.play();
         } else if (this.repeat === 'none') {
           // Do nothing
@@ -215,11 +226,13 @@ export class AudioPlayerComponent implements OnInit, OnChanges {
     // Subscribe to playlist observer from AudioPlayerService and
     // update the playlist within MatAdvancedAudioPlayerComponent
     this.audioPlayerService.getPlaylist().subscribe(tracks => {
-      if (tracks !== null && tracks !== []) {
+      // An empty playlist has nothing to play; initialize() starts playback only when autoPlay is set.
+      if (tracks && tracks.length > 0) {
         this.tracks = tracks;
-        console.log('track.length tai init ', this.tracks.length);
+        if (this.currentIndex >= this.tracks.length) {
+          this.currentIndex = 0;
+        }
         this.initialize();
-        this.play()
       }
     });
 
@@ -254,7 +267,6 @@ export class AudioPlayerComponent implements OnInit, OnChanges {
     this.updateCurrentTrack();
 
     if (this.autoPlay) {
-      console.log('auto play ===> ', this.autoPlay);
       this.play();
     }
   }
@@ -271,24 +283,12 @@ export class AudioPlayerComponent implements OnInit, OnChanges {
   }
 
   nextSong(): void {
-    console.log('dau ham next Song');
-    console.log('displayPlayList =- ',this.displayPlaylist);
-    console.log('currentIndex = ', this.currentIndex);
-    console.log('track.leng tai next Song', this.tracks.length);
-    if(this.currentIndex < this.tracks.length){
-      this.play();
-      return
-    }
     if (this.displayPlaylist === true
       && (((this.currentIndex + 1) % this.paginator.pageSize) === 0
         || (this.currentIndex + 1) === this.paginator.length)) {
-      console.log('if to dung khong?');
       if (this.paginator.hasNextPage()) {
-        console.log('if con dung khong');
         this.paginator.nextPage();
       } else if (!this.paginator.hasNextPage()) {
-        console.log('khong dung xuong else');
-        console.log('firstPage laf gi????? ', this.paginator.firstPage());
         this.paginator.firstPage();
       }
     }
@@ -300,7 +300,6 @@ export class AudioPlayerComponent implements OnInit, OnChanges {
       this.currentIndex++;
     }
     this.updateCurrentTrack();
-    console.log('truoc goi play 6');
     this.play();
   }
 
@@ -323,23 +322,19 @@ export class AudioPlayerComponent implements OnInit, OnChanges {
         this.currentIndex--;
       }
     } else {
-      console.log('xuong else resetsong');
       this.resetSong();
     }
     this.updateCurrentTrack();
-    console.log('truoc goi play1 ()');
     this.play();
   }
 
   resetSong(): void {
-    console.log('reset Play List');
     this.player.nativeElement.src = this.tracks[this.currentIndex].link;
   }
 
   selectTrack(index: number): void {
     this.currentIndex = index - 1;
     this.updateCurrentTrack();
-    console.log('truoc goi play 2 ');
     this.play();
   }
 

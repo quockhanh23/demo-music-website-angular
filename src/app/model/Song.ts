@@ -1,24 +1,21 @@
-import {Category} from './Category';
-import {Singer} from './Singer';
-import {Band} from './Band';
-
 export class Song {
+  public id?: number;
   public nameSong: string;
-  public lyrics: string;
-  public avatarSong: string;
+  public avatarSong?: string;
   public mp3Url: string;
-  public likeSong: number;
-  public category: Category;
-  public singerList: Singer[] = [];
-  public bandList: Band[] = [];
+  public idCategory: number;
+  public idSinger?: number;
+  public idAlbum?: number;
+  /** Read-only, maintained by the backend like/unlike endpoints. */
+  public likeCount?: number;
+  /** Read-only, set by the backend. */
+  public createdAt?: string;
 
-  constructor(nameSong: string, lyrics: string, avatarSong: string, mp3Url: string, category: Category, singerList: Singer[], bandList: Band[]) {
+  constructor(nameSong: string, avatarSong: string, mp3Url: string, idCategory: number, idSinger?: number) {
     this.nameSong = nameSong;
-    this.lyrics = lyrics;
     this.avatarSong = avatarSong;
     this.mp3Url = mp3Url;
-    this.category = category;
-    this.singerList = singerList;
-    this.bandList = bandList;
+    this.idCategory = idCategory;
+    this.idSinger = idSinger;
   }
 }

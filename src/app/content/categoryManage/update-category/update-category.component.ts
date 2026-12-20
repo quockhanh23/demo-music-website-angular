@@ -1,58 +1,58 @@
 import {Component, OnInit} from '@angular/core';
+import {ActivatedRoute} from '@angular/router';
 import {Category} from '../../../model/Category';
 import {CategoryService} from '../../../service/category.service';
-import {ActivatedRoute} from '@angular/router';
+import {errorMessage} from '../../../service/http-error';
+import {BannerType} from '../../../shared/ui/ui.module';
 
 @Component({
   selector: 'app-update-category',
-  templateUrl: './update-category.component.html',
-  styleUrls: ['./update-category.component.scss']
+  templateUrl: './update-category.component.html'
 })
 export class UpdateCategoryComponent implements OnInit {
-
-  // @ts-ignore
-  category: Category = new Category();
-  errorMessage = '';
-  error1: any = {
-    message: 'no_name_category'
-  };
-  success: any = {
-    message: 'yes'
-  };
-  addAvatar = false;
-  idUser?: any;
+  /** Saved state. */
+  category: Category;
+  /** Edited copy bound to the form. */
+  form: Category = new Category();
+  status = '';
+  statusType: BannerType = 'info';
+  submitting = false;
 
   constructor(private categoryService: CategoryService,
-              private routes: ActivatedRoute,) {
-    this.idUser = localStorage.getItem('idUser');
+              private route: ActivatedRoute) {
   }
 
   ngOnInit(): void {
-    this.routes.paramMap.subscribe(categoryId => {
-      const id = +categoryId.get('id');
-      this.categoryService.getCategoryById(id).subscribe(result => {
+    this.route.paramMap.subscribe(params => {
+      this.categoryService.getCategoryById(+params.get('id')).subscribe(result => {
         this.category = result;
-        console.log('category -->', this.category);
-      });
+        this.form = {...result};
+      }, err => this.setStatus(errorMessage(err), 'error'));
     });
   }
 
   updateCategory() {
-    this.categoryService.editCategory(this.category.id, this.idUser, this.category).subscribe(data => {
-      if (JSON.stringify(data) == JSON.stringify(this.error1)) {
-        this.errorMessage = 'The name Category is existed! Please try again!';
-      }
-      if (JSON.stringify(data) == JSON.stringify(this.success)) {
-        this.errorMessage = 'Update success!';
-      }
-    }, error => {
-      alert('Please login before update!');
+    if (!this.category) {
+      return;
+    }
+    this.submitting = true;
+    this.categoryService.editCategory(this.category.id, this.form).subscribe(result => {
+      this.submitting = false;
+      this.category = result;
+      this.form = {...result};
+      this.setStatus('Đã lưu thay đổi.', 'success');
+    }, err => {
+      this.submitting = false;
+      this.setStatus(errorMessage(err), 'error');
     });
   }
 
-  onAvatar($event) {
-    console.log('vao day');
-    this.addAvatar = true;
-    this.category.avatarCategory = $event;
+  onAvatar(url: string) {
+    this.form.avatarCategory = url;
+  }
+
+  private setStatus(message: string, type: BannerType) {
+    this.status = message;
+    this.statusType = type;
   }
 }

@@ -1,23 +1,181 @@
-.column {
-  float: left;
-  width: 33.3%;
-  padding: 10px 10px;
+/* ---------- Toolbar ---------- */
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+
+  .mat-form-field { font-size: 14px; }
+  // Drop the space reserved for hints: these fields never show one.
+  ::ng-deep .mat-form-field-wrapper { padding-bottom: 0; }
+  .search-field { flex: 1 1 320px; }
+  .sort-field { flex: 0 0 200px; }
+  .mat-icon[matPrefix] { margin-right: 8px; opacity: 0.6; }
 }
-.card {
-  box-shadow: 12px 12px 2px 1px rgba(60,84,255,0.94);
+
+.view-toggle {
+  display: flex;
+  padding: 2px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+
+  button { border-radius: 8px; opacity: 0.6; }
+  button.active { opacity: 1; background: var(--soft); }
+}
+
+/* ---------- Category chips ---------- */
+
+.category-chips {
+  display: flex;
+  gap: 8px;
+  margin: 16px 0 24px;
+  padding-bottom: 4px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.filter-chip {
+  flex: none;
+  padding: 7px 16px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+
+  &:hover { background: var(--soft); }
+  &:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+
+  &.active {
+    background: var(--primary, #3f51b5);
+    border-color: var(--primary, #3f51b5);
+    color: #fff;
+  }
+}
+
+/* ---------- List view ---------- */
+
+.song-list {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.song-list-head,
+.song-row {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) minmax(0, 200px) 64px;
+  align-items: center;
+  gap: 16px;
+  padding: 8px 20px 8px 12px;
+}
+
+.song-list-head {
+  padding-top: 12px;
+  padding-bottom: 12px;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  opacity: var(--muted-opacity);
+  border-bottom: 1px solid var(--line);
+
+  .mat-icon { font-size: 18px; width: 18px; height: 18px; }
+}
+
+.song-row {
+  color: inherit;
+  text-decoration: none;
+  transition: background 0.12s ease;
+
+  & + & { border-top: 1px solid var(--line); }
+
+  &:hover, &:focus-visible {
+    background: var(--soft);
+    outline: none;
+
+    .index-number { display: none; }
+    .index-play { display: inline-block; }
+  }
+}
+
+.col-index {
   text-align: center;
-  background-color: #17e8e8;
+  font-variant-numeric: tabular-nums;
+  opacity: var(--muted-opacity);
+
+  .index-play { display: none; vertical-align: middle; opacity: 1; }
 }
-div.card {
-  padding: 10px;
+
+.col-title {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
 }
-.img {
-  width: auto;
-  height: 200px;
-  border-radius: 8%;
+
+.thumb {
+  position: relative;
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--soft);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  .mat-icon { opacity: 0.4; }
+  img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 }
-/* SEARCH
- */
-.search {
-  text-align: center;
+
+.title-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+
+  b, small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  b { font-weight: 500; font-size: 15px; }
+  small { font-size: 13px; opacity: var(--muted-opacity); }
+}
+
+.col-category {
+  font-size: 14px;
+  opacity: var(--muted-opacity);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.col-likes {
+  text-align: right;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  opacity: var(--muted-opacity);
+}
+
+/* ---------- Loading placeholders ---------- */
+
+.skeleton-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 8px 20px;
+
+  .skeleton.line { flex: 1; max-width: 320px; margin-top: 0; }
+  & + & { border-top: 1px solid var(--line); }
+}
+
+/* ---------- Small screens ---------- */
+
+@media (max-width: 600px) {
+  .toolbar .sort-field { flex: 1 1 auto; }
+  .song-list-head,
+  .song-row { grid-template-columns: 32px minmax(0, 1fr) 44px; padding: 8px 12px 8px 4px; gap: 10px; }
+  .col-category { display: none; }
 }

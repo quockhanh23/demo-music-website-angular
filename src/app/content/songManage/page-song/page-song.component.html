@@ -1,39 +1,122 @@
-<div class="container">
-    <div class="row">
-        <div class="col-12" style="margin-top: 20px">
-            <!--            <mat-error *ngIf="checkDelete" class="alert alert-primary">{{status}}</mat-error>-->
-            <mat-card style="margin: 50px 0">
-                <mat-card-title align="center" class="alert alert-primary">PAGE CATEGORY</mat-card-title>
-                <div class="search">
-                    <mat-form-field style="width: 350px" appearance="outline">
-                        <mat-label>Search Category</mat-label>
-                        <input matInput [(ngModel)]="searchText" placeholder="Search category ...">
-                        <mat-icon color="accent" matSuffix>search</mat-icon>
-                    </mat-form-field>
-                </div>
-                <div class="row">
-                    <div class="column" *ngFor="let song of songs| filter: searchText">
-                        <button mat-icon-button color="primary" [routerLink]="['/update-category/',song.id]" aria-label="Example icon button with a home icon">
-                            <mat-icon>edit</mat-icon>
-                        </button>
-                        <button mat-icon-button color="primary" [routerLink]="['/detail-song/',song.id]" aria-label="Example icon button with a home icon">
-                            <mat-icon>slow_motion_video</mat-icon>
-                        </button>
-                        <!--                        <button mat-icon-button (click)="openDialog(user.id)">-->
-                        <!--                            <mat-icon color="warn">delete</mat-icon>-->
-                        <!--                        </button>-->
-                        <!--                        <button [routerLink]="['/change-role/',user.id]" mat-icon-button color="primary">-->
-                        <!--                            <mat-icon>edit</mat-icon>-->
-                        <!--                        </button>-->
-                        <div class="card">
-                            <i style="font-size: 1.5vw; color: crimson">{{song.nameSong}}</i>
-                            <img class="img" [src]="song.avatarSong">
-                        </div>
-                    </div>
-                </div>
-                <mat-paginator [pageSizeOptions]="[90]" [length]="totalElements"
-                               (page)="nextPage($event)"></mat-paginator>
-            </mat-card>
+<div class="page">
+    <app-back-button *ngIf="idCategory" fallback="/page-category" label="Thể loại"></app-back-button>
+    <header class="page-header">
+        <div>
+            <h1>{{ idCategory ? activeCategoryName : 'Bài hát' }}</h1>
+            <p class="muted">
+                <ng-container *ngIf="!loading || totalElements">{{ totalElements }} bài hát</ng-container>
+                <ng-container *ngIf="searchText"> · kết quả cho “{{ searchText }}”</ng-container>
+            </p>
+        </div>
+        <a mat-flat-button color="primary" *ngIf="isLogin" routerLink="/create-song" class="add-button">
+            <mat-icon>add</mat-icon> Thêm bài hát
+        </a>
+    </header>
+
+    <!-- Search · sort · view -->
+    <div class="toolbar">
+        <mat-form-field class="search-field" appearance="outline">
+            <mat-icon matPrefix>search</mat-icon>
+            <input matInput [(ngModel)]="searchText" (ngModelChange)="onSearch($event)"
+                   placeholder="Tìm theo tên bài hát" aria-label="Tìm bài hát">
+            <button mat-icon-button matSuffix *ngIf="searchText" (click)="clearSearch()" aria-label="Xoá tìm kiếm">
+                <mat-icon>close</mat-icon>
+            </button>
+        </mat-form-field>
+
+        <mat-form-field class="sort-field" appearance="outline">
+            <mat-icon matPrefix>sort</mat-icon>
+            <mat-select [(ngModel)]="sort" (selectionChange)="onSortChange()" aria-label="Sắp xếp">
+                <mat-option *ngFor="let option of sortOptions" [value]="option.value">{{ option.label }}</mat-option>
+            </mat-select>
+        </mat-form-field>
+
+        <div class="view-toggle" role="group" aria-label="Kiểu hiển thị">
+            <button mat-icon-button [class.active]="view === 'grid'" (click)="setView('grid')"
+                    aria-label="Dạng lưới" [attr.aria-pressed]="view === 'grid'">
+                <mat-icon>grid_view</mat-icon>
+            </button>
+            <button mat-icon-button [class.active]="view === 'list'" (click)="setView('list')"
+                    aria-label="Dạng danh sách" [attr.aria-pressed]="view === 'list'">
+                <mat-icon>view_list</mat-icon>
+            </button>
         </div>
     </div>
+
+    <!-- Category filter -->
+    <nav class="category-chips" *ngIf="categories.length" aria-label="Lọc theo thể loại">
+        <button type="button" class="filter-chip" [class.active]="!idCategory" (click)="selectCategory(null)">Tất cả</button>
+        <button type="button" class="filter-chip" *ngFor="let category of categories"
+                [class.active]="idCategory === category.id" (click)="selectCategory(category)">
+            {{ category.nameCategory }}
+        </button>
+    </nav>
+
+    <app-banner [message]="status" type="error"></app-banner>
+
+    <!-- Loading placeholders keep the page height steady -->
+    <ng-container *ngIf="loading && !songs.length">
+        <div class="card-grid" *ngIf="view === 'grid'">
+            <div class="skeleton-card" *ngFor="let s of skeletons">
+                <div class="skeleton cover"></div>
+                <div class="skeleton line"></div>
+                <div class="skeleton line short"></div>
+            </div>
+        </div>
+        <div class="song-list" *ngIf="view === 'list'">
+            <div class="skeleton-row" *ngFor="let s of skeletons">
+                <div class="skeleton thumb"></div>
+                <div class="skeleton line"></div>
+            </div>
+        </div>
+    </ng-container>
+
+    <ng-container *ngIf="songs.length">
+        <!-- Grid -->
+        <div class="card-grid" *ngIf="view === 'grid'" [class.dimmed]="loading">
+            <app-song-card *ngFor="let song of songs; trackBy: trackById" [song]="song"
+                           [subtitle]="singerName(song)"></app-song-card>
+        </div>
+
+        <!-- List -->
+        <div class="song-list" *ngIf="view === 'list'" [class.dimmed]="loading" role="list">
+            <div class="song-list-head" aria-hidden="true">
+                <span class="col-index">#</span>
+                <span class="col-title">Bài hát</span>
+                <span class="col-category">Thể loại</span>
+                <span class="col-likes"><mat-icon>favorite_border</mat-icon></span>
+            </div>
+            <a class="song-row" role="listitem" *ngFor="let song of songs; let i = index; trackBy: trackById"
+               [routerLink]="['/detail-song', song.id]">
+                <span class="col-index">
+                    <span class="index-number">{{ pageIndex * pageSize + i + 1 }}</span>
+                    <mat-icon class="index-play">play_arrow</mat-icon>
+                </span>
+                <span class="col-title">
+                    <span class="thumb">
+                        <mat-icon>music_note</mat-icon>
+                        <img *ngIf="song.avatarSong" appHideOnError [src]="song.avatarSong" alt="" loading="lazy">
+                    </span>
+                    <span class="title-text">
+                        <b>{{ song.nameSong }}</b>
+                        <small *ngIf="singerName(song)">{{ singerName(song) }}</small>
+                    </span>
+                </span>
+                <span class="col-category">{{ categoryLabel(song) }}</span>
+                <span class="col-likes">{{ song.likeCount || 0 }}</span>
+            </a>
+        </div>
+    </ng-container>
+
+    <div class="empty-state" *ngIf="!loading && !songs.length && !status">
+        <mat-icon>{{ searchText || idCategory ? 'search_off' : 'library_music' }}</mat-icon>
+        <p *ngIf="searchText || idCategory">Không tìm thấy bài hát phù hợp.</p>
+        <p *ngIf="!searchText && !idCategory">Chưa có bài hát nào.</p>
+        <button mat-stroked-button *ngIf="searchText || idCategory" class="empty-action"
+                (click)="searchText = ''; selectCategory(null); onSearch('')">Xoá bộ lọc</button>
+    </div>
+
+    <mat-paginator *ngIf="totalElements > pageSize || pageIndex > 0"
+                   [length]="totalElements" [pageIndex]="pageIndex" [pageSize]="pageSize"
+                   [pageSizeOptions]="[12, 24, 48]" (page)="nextPage($event)"></mat-paginator>
 </div>

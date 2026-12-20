@@ -1,59 +1,50 @@
-import {Component, OnInit} from '@angular/core';
+import {Component, ViewChild} from '@angular/core';
+import {NgForm} from '@angular/forms';
 import {CategoryService} from '../../../service/category.service';
 import {Category} from '../../../model/Category';
+import {errorMessage} from '../../../service/http-error';
+import {BannerType} from '../../../shared/ui/ui.module';
+import {UploadAvatarComponent} from '../../../shared/upload/upload-file.component';
 
 @Component({
   selector: 'app-create-category',
-  templateUrl: './create-category.component.html',
-  styleUrls: ['./create-category.component.scss']
+  templateUrl: './create-category.component.html'
 })
-export class CreateCategoryComponent implements OnInit {
-  status = 'Please fill in the form to create category';
-  category: Category;
+export class CreateCategoryComponent {
   form: any = {};
-  error1: any = {
-    message: 'no_name_category'
-  };
-  error2: any = {
-    message: 'no_avatar_category'
-  };
-  success: any = {
-    message: 'yes'
-  };
-  checkUploadAvatar = false;
-  idUser?: any;
+  status = '';
+  statusType: BannerType = 'info';
+  submitting = false;
+
+  @ViewChild(UploadAvatarComponent) avatarUpload: UploadAvatarComponent;
 
   constructor(private categoryService: CategoryService) {
-    this.idUser = localStorage.getItem('idUser');
   }
 
-  ngOnInit(): void {
-  }
-
-  ngSubmit() {
-    this.category = new Category(
-      this.form.nameCategory,
-      this.form.avatarCategory
-    );
-    console.log('this.category == ', this.category);
-    this.categoryService.createCategory(this.category, this.idUser).subscribe(data => {
-      console.log('data category = ', data);
-      if (JSON.stringify(data) == JSON.stringify(this.error1)) {
-        this.status = 'The name Category existed! Please try again!';
-      }
-      if (JSON.stringify(data) == JSON.stringify(this.error2)) {
-        this.status = 'The Avatar Category is required! Please try again!';
-      }
-      if (JSON.stringify(data) == JSON.stringify(this.success)) {
-        this.status = 'Create success!';
-      }
+  ngSubmit(f: NgForm) {
+    if (!this.form.avatarCategory) {
+      this.setStatus('Vui lòng tải ảnh cho thể loại.', 'error');
+      return;
+    }
+    this.submitting = true;
+    this.categoryService.createCategory(new Category(this.form.nameCategory, this.form.avatarCategory)).subscribe(() => {
+      this.submitting = false;
+      this.setStatus('Đã tạo thể loại.', 'success');
+      f.resetForm();
+      this.form = {};
+      this.avatarUpload.reset();
+    }, err => {
+      this.submitting = false;
+      this.setStatus(errorMessage(err), 'error');
     });
   }
 
-  onChangeAvatar($event) {
-    console.log('goi ham nay khong');
-    this.checkUploadAvatar = true;
-    this.form.avatarCategory = $event;
-    console.log('avatar category -->');
+  onChangeAvatar(url: string) {
+    this.form.avatarCategory = url;
+  }
+
+  private setStatus(message: string, type: BannerType) {
+    this.status = message;
+    this.statusType = type;
   }
 }

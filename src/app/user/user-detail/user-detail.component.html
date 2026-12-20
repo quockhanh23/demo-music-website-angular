@@ -1,3 +1,160 @@
-<h6>Thông tin cá nhân</h6>
-<p>{{user?.username}}</p>
-<p>{{user?.name}}</p>
+<section class="profile-hero">
+    <span class="hero-glow" aria-hidden="true"></span>
+    <div class="hero-inner">
+        <app-back-button fallback="/"></app-back-button>
+
+        <div class="identity" *ngIf="user; else heroPlaceholder">
+            <div class="avatar">
+                <span>{{ initial }}</span>
+                <img *ngIf="user.avatar" appHideOnError [src]="user.avatar" alt="">
+            </div>
+            <div class="identity-text">
+                <span class="kind">{{ isOwn ? 'Hồ sơ của bạn' : 'Hồ sơ' }}</span>
+                <h1>{{ displayName }}</h1>
+                <div class="identity-meta">
+                    <span>@{{ user.username }}</span>
+                    <span class="role" [class.admin]="isAdmin">
+                        <mat-icon>{{ isAdmin ? 'verified_user' : 'person' }}</mat-icon>
+                        {{ isAdmin ? 'Quản trị viên' : 'Thành viên' }}
+                    </span>
+                    <span *ngIf="user.createdAt"><mat-icon>event</mat-icon> Tham gia {{ user.createdAt | date:'dd/MM/yyyy' }}</span>
+                </div>
+            </div>
+        </div>
+
+        <ng-template #heroPlaceholder>
+            <div class="identity" *ngIf="loading" aria-busy="true">
+                <div class="avatar skeleton-dark"></div>
+                <div class="identity-text">
+                    <span class="skeleton-dark line short"></span>
+                    <span class="skeleton-dark line title"></span>
+                </div>
+            </div>
+        </ng-template>
+    </div>
+</section>
+
+<div class="page profile-body">
+    <app-banner [message]="status" type="error"></app-banner>
+
+    <div class="profile-grid" *ngIf="user">
+        <!-- Own profile: editable tabs -->
+        <section class="panel" *ngIf="isOwn">
+            <nav class="tabs" role="tablist">
+                <button type="button" role="tab" [class.active]="tab === 'info'" [attr.aria-selected]="tab === 'info'"
+                        (click)="selectTab('info')"><mat-icon>badge</mat-icon> Thông tin cá nhân</button>
+                <button type="button" role="tab" [class.active]="tab === 'password'" [attr.aria-selected]="tab === 'password'"
+                        (click)="selectTab('password')"><mat-icon>lock</mat-icon> Đổi mật khẩu</button>
+            </nav>
+
+            <!-- Profile -->
+            <form *ngIf="tab === 'info'" #profileForm="ngForm" (ngSubmit)="saveProfile()" class="tab-body" novalidate>
+                <app-banner [message]="profileStatus" [type]="profileStatusType"></app-banner>
+
+                <div class="avatar-row">
+                    <span class="field-label">Ảnh đại diện</span>
+                    <app-upload-avatar label="Đổi ảnh" [current]="profile.avatar"
+                                       (giveURLtoCreate)="onAvatar($event)"></app-upload-avatar>
+                </div>
+
+                <mat-form-field appearance="outline">
+                    <mat-label>Họ và tên</mat-label>
+                    <mat-icon matPrefix>badge</mat-icon>
+                    <input matInput name="fullName" [(ngModel)]="profile.fullName" maxlength="100" autocomplete="name">
+                    <mat-hint align="end">{{ (profile.fullName || '').length }}/100</mat-hint>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                    <mat-label>Tên đăng nhập</mat-label>
+                    <mat-icon matPrefix>alternate_email</mat-icon>
+                    <input matInput [value]="user.username" disabled>
+                    <mat-hint>Không thể thay đổi</mat-hint>
+                </mat-form-field>
+
+                <div class="tab-actions">
+                    <button mat-stroked-button type="button" [disabled]="!profileChanged || savingProfile"
+                            (click)="resetProfile()">Huỷ thay đổi</button>
+                    <button mat-flat-button color="primary" type="submit" [disabled]="!profileChanged || savingProfile">
+                        <mat-icon>save</mat-icon> {{ savingProfile ? 'Đang lưu…' : 'Lưu thay đổi' }}
+                    </button>
+                </div>
+            </form>
+
+            <!-- Password -->
+            <form *ngIf="tab === 'password'" #pwForm="ngForm" (ngSubmit)="pwForm.form.valid && changePassword()"
+                  class="tab-body" novalidate>
+                <app-banner [message]="pwStatus" [type]="pwStatusType"></app-banner>
+
+                <mat-form-field appearance="outline">
+                    <mat-label>Mật khẩu hiện tại</mat-label>
+                    <mat-icon matPrefix>lock_outline</mat-icon>
+                    <input matInput name="currentPassword" [(ngModel)]="pw.currentPassword" #cur="ngModel"
+                           [type]="hidePw ? 'password' : 'text'" required autocomplete="current-password">
+                    <button type="button" mat-icon-button matSuffix (click)="hidePw = !hidePw"
+                            [attr.aria-label]="hidePw ? 'Hiện mật khẩu' : 'Ẩn mật khẩu'" [attr.aria-pressed]="!hidePw">
+                        <mat-icon>{{ hidePw ? 'visibility_off' : 'visibility' }}</mat-icon>
+                    </button>
+                    <mat-error *ngIf="cur.hasError('required')">Vui lòng nhập mật khẩu hiện tại</mat-error>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                    <mat-label>Mật khẩu mới</mat-label>
+                    <mat-icon matPrefix>lock</mat-icon>
+                    <input matInput name="newPassword" [(ngModel)]="pw.newPassword" #np="ngModel"
+                           [type]="hidePw ? 'password' : 'text'" required minlength="6" maxlength="100"
+                           autocomplete="new-password">
+                    <mat-error *ngIf="np.hasError('required')">Vui lòng nhập mật khẩu mới</mat-error>
+                    <mat-error *ngIf="np.hasError('minlength')">Tối thiểu 6 ký tự</mat-error>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                    <mat-label>Nhập lại mật khẩu mới</mat-label>
+                    <mat-icon matPrefix>lock_reset</mat-icon>
+                    <input matInput name="confirmPassword" [(ngModel)]="pw.confirmPassword" #cp="ngModel"
+                           [type]="hidePw ? 'password' : 'text'" required autocomplete="new-password">
+                    <mat-icon matSuffix class="match-ok" *ngIf="pwMatch">check_circle</mat-icon>
+                    <mat-hint class="mismatch" *ngIf="pw.confirmPassword && !pwMatch">Mật khẩu chưa khớp</mat-hint>
+                    <mat-error *ngIf="cp.hasError('required')">Vui lòng nhập lại mật khẩu mới</mat-error>
+                </mat-form-field>
+
+                <div class="tab-actions">
+                    <button mat-flat-button color="primary" type="submit" [disabled]="savingPw">
+                        <mat-icon>key</mat-icon> {{ savingPw ? 'Đang đổi…' : 'Đổi mật khẩu' }}
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <!-- Someone else's profile: read-only -->
+        <section class="panel" *ngIf="!isOwn">
+            <h2 class="panel-title"><mat-icon>badge</mat-icon> Thông tin</h2>
+            <dl class="details">
+                <div><dt>Họ và tên</dt><dd>{{ user.fullName || '—' }}</dd></div>
+                <div><dt>Tên đăng nhập</dt><dd>@{{ user.username }}</dd></div>
+                <div><dt>Vai trò</dt><dd>{{ isAdmin ? 'Quản trị viên' : 'Thành viên' }}</dd></div>
+                <div><dt>Ngày tham gia</dt><dd>{{ user.createdAt | date:'dd/MM/yyyy' }}</dd></div>
+            </dl>
+        </section>
+
+        <aside class="side">
+            <section class="panel">
+                <h2 class="panel-title"><mat-icon>info</mat-icon> Tài khoản</h2>
+                <dl class="details compact">
+                    <div><dt>Mã người dùng</dt><dd>#{{ user.id }}</dd></div>
+                    <div><dt>Vai trò</dt><dd>{{ isAdmin ? 'Quản trị viên' : 'Thành viên' }}</dd></div>
+                    <div><dt>Ngày tham gia</dt><dd>{{ user.createdAt | date:'dd/MM/yyyy' }}</dd></div>
+                </dl>
+            </section>
+
+            <section class="panel" *ngIf="isOwn">
+                <h2 class="panel-title"><mat-icon>bolt</mat-icon> Lối tắt</h2>
+                <nav class="shortcuts">
+                    <a routerLink="/create-song"><mat-icon>library_add</mat-icon><span>Thêm bài hát</span><mat-icon class="chev">chevron_right</mat-icon></a>
+                    <a routerLink="/create-singer"><mat-icon>person_add</mat-icon><span>Thêm ca sĩ</span><mat-icon class="chev">chevron_right</mat-icon></a>
+                    <a routerLink="/create-category"><mat-icon>category</mat-icon><span>Thêm thể loại</span><mat-icon class="chev">chevron_right</mat-icon></a>
+                    <a routerLink="/page-song"><mat-icon>queue_music</mat-icon><span>Nghe nhạc</span><mat-icon class="chev">chevron_right</mat-icon></a>
+                </nav>
+            </section>
+        </aside>
+    </div>
+</div>

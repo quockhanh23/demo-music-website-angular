@@ -1,16 +1,34 @@
-<footer class="docs-footer mat-toolbar mat-primary">
-    <div class="docs-footer-list">
-        <div class="docs-footer-logo">
-            <div class="footer-logo">
-            </div>
+<footer class="footer">
+    <div class="footer-inner">
+        <div class="footer-brand">
+            <a routerLink="/" class="brand"><mat-icon>graphic_eq</mat-icon> Melody</a>
+            <p>Nghe nhạc bạn yêu thích, khám phá bài hát theo thể loại và chia sẻ âm nhạc của riêng bạn.</p>
         </div>
 
-        <div class="docs-footer-copyright">
-            <div>
-                <span>©2018-{{currentYear}}</span>
-            </div>
+        <nav class="footer-col" aria-label="Khám phá">
+            <h4>Khám phá</h4>
+            <a routerLink="/">Trang chủ</a>
+            <a routerLink="/page-song">Bài hát</a>
+            <a routerLink="/page-category">Thể loại</a>
+        </nav>
+
+        <nav class="footer-col" aria-label="Tài khoản">
+            <h4>{{ isLogin ? 'Đóng góp' : 'Tài khoản' }}</h4>
+            <ng-container *ngIf="isLogin; else guest">
+                <a routerLink="/create-song">Thêm bài hát</a>
+                <a routerLink="/create-singer">Thêm ca sĩ</a>
+                <a routerLink="/create-category">Thêm thể loại</a>
+            </ng-container>
+            <ng-template #guest>
+                <a routerLink="/login">Đăng nhập</a>
+                <a routerLink="/register">Đăng ký</a>
+            </ng-template>
+        </nav>
+    </div>
+
+    <div class="footer-bar">
+        <div class="footer-bottom">
+            <span>© {{ currentYear }} Melody · Website nghe nhạc demo</span>
         </div>
     </div>
 </footer>
-
-

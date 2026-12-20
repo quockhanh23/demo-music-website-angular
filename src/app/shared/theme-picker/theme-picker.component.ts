@@ -93,6 +93,11 @@ export class ThemePickerComponent implements OnInit, OnDestroy {
     }
 
     this.currentTheme = theme;
+    // Lets global styles pick colours that read well on dark backgrounds.
+    document.body.classList.toggle('dark-theme', !!theme.isDark);
+    // Theme colours as CSS variables, for custom elements that are not Material components.
+    document.documentElement.style.setProperty('--primary', theme.primary);
+    document.documentElement.style.setProperty('--accent', theme.accent);
 
     if (theme.isDefault) {
       this.styleManager.removeStyle('theme');

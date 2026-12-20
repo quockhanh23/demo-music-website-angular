@@ -1,4 +1,4 @@
-<mat-card class="ngx-d-flex ngx-justify-content-center ngx-audio-player z-depth-1 mat-elevation-z2"
+<mat-card class="ngx-d-flex ngx-justify-content-center ngx-audio-player mat-elevation-z2"
     style="margin: 0px;">
 
     <audio #audioPlayer [src]="tracks[currentIndex]?.link"></audio>
@@ -12,7 +12,7 @@
             </svg>
         </mat-icon>
     </button>
-    <button (click)='playBtnHandler();' [disabled]="loaderDisplay" class="ngx-p-1 play-pause" mat-button>
+    <button (click)='playBtnHandler();' [disabled]="loaderDisplay || loadError" class="ngx-p-1 play-pause" mat-button>
 
         <svg *ngIf="loaderDisplay" height="34px" preserveAspectRatio="xMidYMid"
             style="margin: auto; display: block; shape-rendering: auto;" viewBox="0 0 100 100" width="34px"
@@ -135,9 +135,9 @@
             </div>
         </div>
     </div>
-    <button (click)='toggleRepeat();' *ngIf="displayRepeatControls" class="ngx-p-1 volume justify-content-center"
+    <button (click)='toggleRepeat();' *ngIf="displayRepeatControls" class="ngx-p-1 volume"
         mat-button>
-        <mat-icon *ngIf="repeat === 'none'" aria-hidden="true" class="volume-mute justify-content-center">
+        <mat-icon *ngIf="repeat === 'none'" aria-hidden="true" class="volume-mute">
             <!-- Repeat None -->
             <svg height="24" width="24" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 22 22">
                 <g>
@@ -195,13 +195,13 @@
 <mat-card *ngIf="displayTitle" class="mat-elevation-z1 ngx-audio-player">
     <div style="text-align: center;">
         <div style="margin: 1px 2px; padding: 1em">
-            <span *ngIf="!isPlaying">{{ tracks[currentIndex]?.title }}{{ displayArtist && tracks[currentIndex]?.artist ?
+            <span *ngIf="loadError" class="load-error">Không tải được file nhạc của bài này.</span>
+            <span *ngIf="!isPlaying && !loadError">{{ tracks[currentIndex]?.title }}{{ displayArtist && tracks[currentIndex]?.artist ?
                 ' | ' + tracks[currentIndex]?.artist : ''}}</span>
             <marquee *ngIf="isPlaying" behavior="scroll" direction="left">{{ tracks[currentIndex]?.title
                 }}{{ displayArtist && tracks[currentIndex]?.artist ? ' | ' + tracks[currentIndex]?.artist : ''}}
             </marquee>
         </div>
-        <div class="clear"></div>
     </div>
 </mat-card>
 
@@ -248,7 +248,7 @@
                 </td>
             </ng-container>
             <tr *matHeaderRowDef="displayedColumns" mat-header-row></tr>
-            <tr *matRowDef="let row; columns: displayedColumns;" class="mat-select-content" mat-row></tr>
+            <tr *matRowDef="let row; columns: displayedColumns;" mat-row></tr>
         </table>
         <mat-paginator [pageSizeOptions]="pageSizeOptions" showFirstLastButtons></mat-paginator>
     </mat-expansion-panel>

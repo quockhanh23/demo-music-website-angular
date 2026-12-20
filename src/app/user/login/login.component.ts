@@ -3,18 +3,18 @@ import {AuthService} from '../../service/auth.service';
 import {TokenService} from '../../service/token.service';
 import {SignInForm} from '../../model/SignInForm';
 import {Router} from '@angular/router';
+import {errorMessage} from '../../service/http-error';
 
 @Component({
     selector: 'app-login',
     templateUrl: './login.component.html',
-    styleUrls: ['./login.component.scss'],
 })
 export class LoginComponent implements OnInit {
-    status = 'Please fill in the form to LOGIN -->';
-    status1 = ''
+    status = '';
     form: any = {};
     hide = true;
-    isLogin = false;
+    submitting = false;
+    /** Shown after a successful registration redirected here. */
     check = false;
     signInForm: SignInForm;
 
@@ -33,21 +33,27 @@ export class LoginComponent implements OnInit {
         this.signInForm = new SignInForm(
             this.form.username,
             this.form.password
-        )
+        );
+        this.submitting = true;
+        this.status = '';
         this.authService.signIn(this.signInForm).subscribe(data => {
-            if (data.token != undefined) {
-                localStorage.setItem('idUser', data.id);
+            if (data && data.token) {
+                localStorage.setItem('idUser', String(data.id));
                 this.tokenService.setToken(data.token);
-                this.tokenService.setName(data.name);
-                this.tokenService.setRoles(data.roles);
-                this.tokenService.setAvatar(data.avatar);
-                this.router.navigate(['user-account']).then(() => {
+                this.tokenService.setName(data.username);
+                this.router.navigate(['']).then(() => {
                     window.location.reload();
                 });
             } else {
-                this.isLogin = true;
-                this.status = 'Login Failed! Please try again!'
+                this.submitting = false;
+                this.status = 'Đăng nhập thất bại, vui lòng thử lại.';
             }
-        })
+        }, err => {
+            this.submitting = false;
+            // Here a 401 means wrong credentials, not "please log in".
+            this.status = err && err.status === 401
+                ? 'Sai tên đăng nhập hoặc mật khẩu.'
+                : errorMessage(err, 'Đăng nhập thất bại, vui lòng thử lại.');
+        });
     }
 }

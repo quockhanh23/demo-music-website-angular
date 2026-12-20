@@ -1,55 +1,62 @@
-import {Component, NgModule, OnInit} from '@angular/core';
+import {Component, NgModule} from '@angular/core';
 import {CommonModule} from '@angular/common';
 import {MatButtonModule} from '@angular/material/button';
 import {MatMenuModule} from '@angular/material/menu';
+import {MatToolbarModule} from '@angular/material/toolbar';
+import {MatIconModule} from '@angular/material/icon';
+import {MatDividerModule} from '@angular/material/divider';
 import {RouterModule} from '@angular/router';
 import {ThemePickerModule} from '../theme-picker';
-import {ThemeStorage} from '../theme-picker/theme-storage/theme-storage';
-import {StyleManager} from '../style-manager';
-import {HttpClientModule} from '@angular/common/http';
 import {TokenService} from '../../service/token.service';
-import {MatIconModule} from '@angular/material/icon';
-import {MatFormFieldModule} from '@angular/material/form-field';
 
 @Component({
   selector: 'app-navbar',
   templateUrl: './nav-bar.component.html',
   styleUrls: ['./nav-bar.component.scss']
 })
-export class NavBarComponent implements OnInit {
+export class NavBarComponent {
 
-  name: string;
-  isLogin = false;
-  avatar: string;
-  idUser?: any;
+  readonly links = [
+    {path: '/', label: 'Trang chủ', icon: 'home', exact: true},
+    {path: '/page-song', label: 'Bài hát', icon: 'library_music', exact: false},
+    {path: '/page-category', label: 'Thể loại', icon: 'category', exact: false},
+  ];
+
+  readonly createLinks = [
+    {path: '/create-song', label: 'Bài hát', icon: 'queue_music'},
+    {path: '/create-category', label: 'Thể loại', icon: 'category'},
+    {path: '/create-singer', label: 'Ca sĩ', icon: 'mic'},
+  ];
+
+  readonly isLogin: boolean;
+  readonly name: string;
+  readonly idUser: string;
 
   constructor(private tokenService: TokenService) {
     this.idUser = localStorage.getItem('idUser');
+    this.isLogin = !!this.tokenService.getToken() && this.idUser != null;
+    this.name = this.isLogin ? this.tokenService.getName() : null;
   }
 
-  ngOnInit(): void {
-    if (this.idUser != null) {
-      this.name = this.tokenService.getName();
-      this.isLogin = true;
-      this.avatar = this.tokenService.getAvatar();
-    }
+  logout() {
+    this.tokenService.signOut();
+    window.location.href = '/';
   }
 }
 
 @NgModule({
   imports: [
     CommonModule,
-    HttpClientModule,
     MatButtonModule,
     MatMenuModule,
+    MatToolbarModule,
+    MatDividerModule,
     RouterModule,
     ThemePickerModule,
     MatIconModule,
-    MatFormFieldModule,
   ],
   exports: [NavBarComponent],
-  declarations: [NavBarComponent],
-  providers: [StyleManager, ThemeStorage]
+  declarations: [NavBarComponent]
 })
 export class NavBarModule {
 }

@@ -1,67 +1,64 @@
-import {Component, Input, OnInit} from '@angular/core';
-import {FormControl, Validators} from '@angular/forms';
+import {Component} from '@angular/core';
 import {AuthService} from '../../service/auth.service';
 import {SignUpForm} from '../../model/SignUpForm';
 import {Router} from '@angular/router';
+import {errorMessage} from '../../service/http-error';
 
 @Component({
   selector: 'app-register',
   templateUrl: './register.component.html',
-  styleUrls: ['./register.component.scss']
 })
-export class RegisterComponent implements OnInit {
-  // @Input() isSuccess: string;
-  @Input() isCheck: boolean;
-  status = 'Please fill in the form to register';
+export class RegisterComponent {
+  status = '';
   form: any = {};
   hide = true;
+  submitting = false;
   signUpForm: SignUpForm;
-  isCheckSuccess = false;
-  error1: any = {
-    message: "nouser"
+
+  get passwordsMatch(): boolean {
+    return !!this.form.confirmPassword && this.form.password === this.form.confirmPassword;
   }
-  error2: any = {
-    message: "noemail"
+
+  /** Rough strength: length plus variety of character kinds (0–4). */
+  get strength(): { level: number, label: string } {
+    const pw: string = this.form.password || '';
+    let level = 0;
+    if (pw.length >= 6) { level++; }
+    if (pw.length >= 10) { level++; }
+    if (/[a-z]/.test(pw) && /[A-Z]/.test(pw)) { level++; }
+    if (/\d/.test(pw) && /[^A-Za-z0-9]/.test(pw)) { level++; }
+    if (pw.length < 6) { level = 0; }
+    return {level, label: ['Quá ngắn', 'Yếu', 'Trung bình', 'Khá', 'Mạnh'][level]};
   }
-  success: any = {
-    message: "yes"
-  }
-  emailFormControl = new FormControl('', [
-      Validators.required,
-      Validators.email
-  ])
+
   constructor(private authService: AuthService,
-              private router: Router) { }
-
-  ngOnInit(): void {
-
+              private router: Router) {
   }
-  ngSubmit(){
+
+  ngSubmit() {
+    if (this.form.password !== this.form.confirmPassword) {
+      this.status = 'Mật khẩu xác nhận không khớp.';
+      return;
+    }
     this.signUpForm = new SignUpForm(
-        this.form.name,
-        this.form.username,
-        this.form.email,
-        this.form.password
-    )
-    console.log('signUpForm === ',this.signUpForm)
-    this.authService.signUp(this.signUpForm).subscribe(data =>{
-      console.log('data == ', data)
-      if(JSON.stringify(data)==JSON.stringify(this.error1)){
-        this.status = 'The username is existed! Please try again!'
-      }
-      if(JSON.stringify(data)==JSON.stringify(this.error2)){
-        this.status = 'The email is existed! Please try again!'
-      }
-      if(JSON.stringify(data)==JSON.stringify(this.success)){
-        this.status = 'Create User account success -->'
-        this.isCheckSuccess = true;
-        // this.isSuccess = 'Create User account success! Please Login!'
-        // this.router.navigate(['login']);
-        // this.isCheck = true;
-        // this.authService.setOption(this.isCheck);
+      this.form.fullName,
+      this.form.username,
+      this.form.password,
+      this.form.confirmPassword
+    );
+    this.submitting = true;
+    this.status = '';
+    this.authService.signUp(this.signUpForm).subscribe(ok => {
+      this.submitting = false;
+      if (ok) {
         this.authService.setData(true);
         this.router.navigate(['login']);
+      } else {
+        this.status = 'Đăng ký thất bại, vui lòng thử lại.';
       }
-    })
+    }, err => {
+      this.submitting = false;
+      this.status = errorMessage(err, 'Đăng ký thất bại, vui lòng thử lại.');
+    });
   }
 }

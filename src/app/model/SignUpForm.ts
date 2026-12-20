@@ -1,15 +1,14 @@
 export class SignUpForm {
-  name: string;
+  fullName: string;
   username: string;
-  email: string;
   password: string;
-  roles: string[];
+  confirmPassword: string;
+  avatar?: string;
 
-  constructor(name: string, username: string, email: string, password: string) {
-    this.name = name;
+  constructor(fullName: string, username: string, password: string, confirmPassword: string) {
+    this.fullName = fullName;
     this.username = username;
-    this.email = email;
     this.password = password;
-    this.roles = ['admin'];
+    this.confirmPassword = confirmPassword;
   }
 }

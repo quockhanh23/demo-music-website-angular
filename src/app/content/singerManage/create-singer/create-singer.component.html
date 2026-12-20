@@ -1,38 +1,60 @@
-<div class="container">
-    <div class="row">
-        <div class="col-12" style="margin-top: 20px">
-            <!-- NAME SINGER -->
-            <mat-card style="margin: 50px 0">
-                <form class="create-singer" #f="ngForm" (ngSubmit)="f.form.valid &&ngSubmit()" novalidate>
-                    <mat-error class="alert alert-primary">{{status}}</mat-error>
-                    <mat-form-field style="width:350px" appearance="outline">
-                        <mat-label>Name Singer: </mat-label>
-                        <input name="nameSinger" matInput [(ngModel)]="form.nameSinger" #nameSinger="ngModel" required>
-                        <mat-icon color="accent" matSuffix>support_agent</mat-icon>
-                        <mat-error *ngIf="nameSinger.hasError('required')">The name Singer is required!</mat-error>
-                    </mat-form-field><br>
-                    <!-- BIRTH DAY -->
-                    <mat-form-field style="width: 350px ;" appearance="outline">
-                        <mat-label>Choose a date</mat-label>
-                        <input name="birthDay" matInput [matDatepicker]="picker" [(ngModel)]="form.birthDay" #birthDay="ngModel" required>
-                        <mat-datepicker-toggle style="color: #f92672" matSuffix [for]="picker"></mat-datepicker-toggle>
-                        <mat-datepicker #picker></mat-datepicker>
-                        <mat-error *ngIf="birthDay.hasError('required')">The birthday is required!</mat-error>
-                    </mat-form-field><br>
-                    <!-- DESCRIPTION -->
-                    <mat-form-field style="width:350px" appearance="outline">
-                        <mat-label>Description: </mat-label>
-                        <textarea name="description" matInput [(ngModel)]="form.description" #description="ngModel" required></textarea>
-                        <mat-icon color="accent" matSuffix>support_agent</mat-icon>
-                        <mat-error *ngIf="description.hasError('required')">The name Singer is required!</mat-error>
-                    </mat-form-field><br>
-                    <button mat-stroked-button color="accent" class="mat-button-toggle-group btn-outline-primary">Create Singer
-                        <mat-icon color="accent" matSuffix>support_agent</mat-icon>
-                    </button>
-                </form>
-                <app-upload-avatar (giveURLtoCreate)="onChangeAvatar($event)"></app-upload-avatar>
-            </mat-card>
+<div class="form-page wide">
+    <app-back-button fallback="/"></app-back-button>
+    <mat-card class="form-card">
+        <h1 class="form-title">Thêm ca sĩ</h1>
+        <p class="form-subtitle muted">Ca sĩ sẽ có trong danh sách để chọn khi thêm bài hát.</p>
 
-        </div>
-    </div>
+        <app-banner [message]="status" [type]="statusType"></app-banner>
+
+        <form #f="ngForm" (ngSubmit)="f.form.valid && ngSubmit(f)" novalidate>
+            <div class="split-form">
+                <div class="cover-col">
+                    <span class="field-label">Ảnh ca sĩ <span class="required">*</span></span>
+                    <app-upload-avatar variant="cover" label="Chọn ảnh ca sĩ"
+                                       (giveURLtoCreate)="onChangeAvatar($event)"></app-upload-avatar>
+                    <p class="hint muted">Nên dùng ảnh chân dung, khung vuông.</p>
+                </div>
+
+                <div class="fields-col">
+                    <div class="field-row">
+                        <mat-form-field appearance="outline">
+                            <mat-label>Nghệ danh</mat-label>
+                            <input matInput name="stageName" [(ngModel)]="form.stageName" #stageName="ngModel"
+                                   required maxlength="150">
+                            <mat-error *ngIf="stageName.hasError('required')">Vui lòng nhập nghệ danh</mat-error>
+                        </mat-form-field>
+
+                        <mat-form-field appearance="outline">
+                            <mat-label>Tên thật</mat-label>
+                            <input matInput name="realName" [(ngModel)]="form.realName" maxlength="150">
+                            <mat-hint>Không bắt buộc</mat-hint>
+                        </mat-form-field>
+                    </div>
+
+                    <mat-form-field appearance="outline">
+                        <mat-label>Ngày sinh</mat-label>
+                        <input matInput name="dateOfBirth" [matDatepicker]="picker" [max]="maxDate"
+                               [(ngModel)]="form.dateOfBirth" placeholder="dd/mm/yyyy">
+                        <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+                        <mat-datepicker #picker startView="multi-year"></mat-datepicker>
+                        <mat-hint>Không bắt buộc</mat-hint>
+                    </mat-form-field>
+
+                    <mat-form-field appearance="outline">
+                        <mat-label>Giới thiệu</mat-label>
+                        <textarea matInput name="description" [(ngModel)]="form.description" maxlength="500" rows="5"
+                                  placeholder="Vài dòng về ca sĩ…"></textarea>
+                        <mat-hint align="end">{{ (form.description || '').length }}/500</mat-hint>
+                    </mat-form-field>
+                </div>
+            </div>
+
+            <div class="form-actions end">
+                <a mat-stroked-button routerLink="/">Huỷ</a>
+                <button mat-flat-button color="primary" type="submit" [disabled]="submitting">
+                    <mat-icon>person_add</mat-icon> Thêm ca sĩ
+                </button>
+            </div>
+        </form>
+    </mat-card>
 </div>

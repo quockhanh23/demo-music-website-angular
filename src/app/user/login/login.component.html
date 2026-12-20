@@ -1,34 +1,58 @@
-<div class="container">
-    <div class="row" style="height: 150px"></div>
-    <div class="row">
-        <div class="col-12" style="margin-top: 20px">
-            <mat-card style="margin: 50px 0">
-                <form class="form-login" #f="ngForm" (ngSubmit)="f.form.valid&&ngSubmit()" novalidate>
-                    <mat-error *ngIf="isLogin" class="alert alert-danger">{{status}}</mat-error>
-                    <mat-error *ngIf="check" class="alert alert-primary">Create user account success!</mat-error>
-                    <mat-form-field style="width: 350px" appearance="outline">
-                        <mat-label>Username:</mat-label>
-                        <input name="username" [(ngModel)]="form.username" #username="ngModel" required minlength="3" maxlength="50" matInput placeholder="Username ...">
-                        <mat-icon color="accent" matSuffix>3p</mat-icon>
-                        <mat-error *ngIf="username.hasError('required')">The name is required!</mat-error>
-                        <mat-error *ngIf="username.hasError('minlength')">The name must more than 2 character</mat-error>
-                    </mat-form-field><br>
-                    <!-- PASSWORD -->
-                    <mat-form-field style="width: 350px" appearance="outline">
-                        <mat-label>Enter your password</mat-label>
-                        <input name="password" [(ngModel)]="form.password" #password="ngModel" matInput [type]="hide ? 'password' : 'text'" minlength="6" maxlength="100" required>
-                        <button mat-icon-button matSuffix (click)="hide = !hide" [attr.aria-label]="'Hide password'" [attr.aria-pressed]="hide">
-                            <mat-icon color="accent">{{hide ? 'visibility_off' : 'visibility'}}</mat-icon>
-                        </button>
-                        <mat-error *ngIf="password.hasError('required')">The password is required!</mat-error>
-                        <mat-error *ngIf="password.hasError('minlength')">The password must more than 5 character</mat-error>
-                    </mat-form-field><br>
-                    <button mat-stroked-button color="accent" class="mat-button-toggle-group btn-outline-primary">Login
-                        <mat-icon color="accent" matSuffix>login</mat-icon>
+<div class="auth-page">
+    <div class="auth-card">
+        <aside class="auth-aside" aria-hidden="true">
+            <span class="auth-glow"></span>
+            <a routerLink="/" class="auth-brand" tabindex="-1"><mat-icon>graphic_eq</mat-icon> Melody</a>
+            <div class="auth-pitch">
+                <h2>Âm nhạc của bạn,<br>đang chờ bạn quay lại.</h2>
+                <ul>
+                    <li><mat-icon>favorite</mat-icon> Thích và lưu lại bài hát yêu thích</li>
+                    <li><mat-icon>library_add</mat-icon> Chia sẻ bài hát, ca sĩ, thể loại</li>
+                    <li><mat-icon>category</mat-icon> Khám phá nhạc theo phong cách</li>
+                </ul>
+            </div>
+            <span class="auth-eq"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+        </aside>
+
+        <div class="auth-form">
+            <h1>Đăng nhập</h1>
+            <p class="muted auth-sub">Chào mừng bạn quay lại Melody 👋</p>
+
+            <app-banner *ngIf="check && !status" message="Tạo tài khoản thành công! Mời bạn đăng nhập." type="success"></app-banner>
+            <app-banner [message]="status" type="error"></app-banner>
+
+            <form #f="ngForm" (ngSubmit)="f.form.valid && ngSubmit()" novalidate>
+                <mat-form-field appearance="outline">
+                    <mat-label>Tên đăng nhập</mat-label>
+                    <mat-icon matPrefix>person_outline</mat-icon>
+                    <input matInput name="username" [(ngModel)]="form.username" #username="ngModel"
+                           required minlength="3" maxlength="50" autocomplete="username">
+                    <mat-error *ngIf="username.hasError('required')">Vui lòng nhập tên đăng nhập</mat-error>
+                    <mat-error *ngIf="username.hasError('minlength')">Tối thiểu 3 ký tự</mat-error>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                    <mat-label>Mật khẩu</mat-label>
+                    <mat-icon matPrefix>lock_outline</mat-icon>
+                    <input matInput name="password" [(ngModel)]="form.password" #password="ngModel"
+                           [type]="hide ? 'password' : 'text'" required minlength="6" maxlength="100"
+                           autocomplete="current-password">
+                    <button type="button" mat-icon-button matSuffix (click)="hide = !hide"
+                            [attr.aria-label]="hide ? 'Hiện mật khẩu' : 'Ẩn mật khẩu'" [attr.aria-pressed]="!hide">
+                        <mat-icon>{{ hide ? 'visibility_off' : 'visibility' }}</mat-icon>
                     </button>
-                </form>
-            </mat-card>
+                    <mat-error *ngIf="password.hasError('required')">Vui lòng nhập mật khẩu</mat-error>
+                    <mat-error *ngIf="password.hasError('minlength')">Tối thiểu 6 ký tự</mat-error>
+                </mat-form-field>
+
+                <button mat-flat-button color="primary" type="submit" class="auth-submit" [disabled]="submitting">
+                    <mat-icon *ngIf="!submitting">login</mat-icon>
+                    {{ submitting ? 'Đang đăng nhập…' : 'Đăng nhập' }}
+                </button>
+            </form>
+
+            <div class="auth-divider"><span>hoặc</span></div>
+            <p class="auth-switch">Chưa có tài khoản? <a routerLink="/register">Tạo tài khoản mới</a></p>
         </div>
     </div>
-    <div class="row" style="height: 150px"></div>
 </div>
