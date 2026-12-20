@@ -1,0 +1,115 @@
+<header focusOnNavigation class="docs-header-background header mat-toolbar mat-primary" aria-label="Get started"
+        id="homepage-header">
+    <div class="docs-header-section">
+        <img style="width: 500px; height: 250px" src="../../assets/images/Screenshot%202025-05-03%20122826.png"
+             alt="Lỗi ảnh">
+    </div>
+</header>
+<div class="container">
+    <div class="row">
+        <div class="col-12" style="margin: 50px 0; border: 2px solid #BBBBBB; padding: 50px; border-radius: 5px">
+            <div class="row justify-contents-around">
+                <div class="col py-3 pl-3">
+                    <div class="col">
+                        <h6>Bảng điều khiển</h6>
+                        <div class="d-flex flex-row px-3">
+                            <mat-checkbox (change)="changeMsaapDisplayTitle($event)" [checked]="msaapDisplayTitle"
+                                          class="px-3 mat-advanced-player-display-title">
+                            </mat-checkbox>
+                            Hiển thị tiêu đề
+                        </div>
+                        <div class="d-flex flex-row px-3">
+                            <mat-checkbox (change)="changeMsaapDisplayPlayList($event)" [checked]="msaapDisplayPlayList"
+                                          [disabled]="msaapPlaylist.length==1"
+                                          class="px-3 mat-advanced-player-display-playlist">
+                            </mat-checkbox>
+                            Hiển thị danh sách phát
+                        </div>
+                        <div class="d-flex flex-row px-3">
+                            <mat-checkbox (change)="changeMsaapDisablePositionSlider($event)"
+                                          [checked]="msaapDisablePositionSlider"
+                                          class="px-3 mat-basic-player-display-title">
+                            </mat-checkbox>
+                            Vô hiệu hóa thanh trượt vị trí
+                        </div>
+                        <div class="d-flex flex-row px-3">
+                            <mat-checkbox (change)="changeMsaapDisplayVolumeControls($event)"
+                                          [checked]="msaapDisplayVolumeControls"
+                                          class="px-3 mat-basic-player-display-title">
+                            </mat-checkbox>
+                            Hiển thị điều khiển âm lượng
+                        </div>
+                        <div class="d-flex flex-row px-3">
+                            <mat-checkbox (change)="changeMsaapDisplayRepeatControls($event)"
+                                          [checked]="msaapDisplayRepeatControls"
+                                          class="px-3 mat-basic-player-display-title">
+                            </mat-checkbox>
+                            Hiển thị lặp lại điều khiển
+                        </div>
+                        <div class="d-flex flex-row px-3">
+                            <mat-checkbox (change)="changeMsaapDisplayArtist($event)" [checked]="msaapDisplayArtist"
+                                          class="px-3 mat-basic-player-display-title">
+                            </mat-checkbox>
+                            Hiển thị nghệ sĩ
+                        </div>
+                        <div class="d-flex flex-row px-3">
+                            <mat-checkbox (change)="changeMsaapDisplayDuration($event)" [checked]="msaapDisplayDuration"
+                                          class="px-3 mat-basic-player-display-title">
+                            </mat-checkbox>
+                            Hiển thị thời lượng
+                        </div>
+                    </div>
+                    <div class="col py-3">
+                        <h6>Data</h6>
+                        <div class="px-3 py-1">
+                            <button mat-stroked-button (click)="setSingleTrack()">Set Single Track</button>
+                        </div>
+                        <div class="px-3">
+                            <button mat-stroked-button (click)="appendTracksToPlaylist()"
+                                    [disabled]="appendTracksToPlaylistDisable">Append Tracks To Playlist
+                            </button>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <h6>Logging</h6>
+                        <p class="px-3">
+                            <button (click)="logCurrentTrack()" mat-stroked-button>Log Current
+                                Track
+                            </button>
+                            {{currentTrack?.title}}
+                        </p>
+                        <p class="px-3">
+                            <button (click)="logCurrentTime()" mat-stroked-button>Log Current
+                                Time
+                            </button>
+                            {{currentTime}}
+                        </p>
+                        <p class="px-3">
+                            <button (click)="consoleLogCurrentData()" mat-stroked-button>Console Log Current
+                                Data
+                            </button>
+                        </p>
+                    </div>
+                </div>
+                <div class="col">
+                    <ngx-audio-player #player (trackEnded)="onEnded($event)" [autoPlay]="false"
+                                      [displayPlaylist]="msaapDisplayPlayList" [tableHeader]="msaapTableHeader"
+                                      [titleHeader]="msaapTitleHeader"
+                                      [artistHeader]="msaapArtistHeader" [durationHeader]="msaapDurationHeader"
+                                      [displayTitle]="msaapDisplayTitle"
+                                      [displayVolumeControls]="msaapDisplayVolumeControls"
+                                      [displayRepeatControls]="msaapDisplayRepeatControls"
+                                      [disablePositionSlider]="msaapDisablePositionSlider"
+                                      [displayArtist]="msaapDisplayArtist"
+                                      [displayDuration]="msaapDisplayDuration" [expanded]="true"
+                                      [pageSizeOptions]="pageSizeOptions" [playlist]="msaapPlaylist">
+                    </ngx-audio-player>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<iframe style="border-radius:12px"
+        src="https://open.spotify.com/embed/track/31VNCmwspR7nVJ6kruUuJt?utm_source=generator" width="100%" height="352"
+        frameBorder="0" allowfullscreen=""
+        allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>

@@ -1,0 +1,48 @@
+<nav>
+    <div class="topnav" id="myTopnav">
+        <a routerLink="" class="active">Trang chủ</a>
+        <div *ngIf="!isLogin">
+            <a routerLink="register">Đăng ký</a>
+            <a routerLink="login">Đăng nhập</a>
+
+        </div>
+        <div *ngIf="isLogin">
+            <a routerLink="create-category" aria-label="Angular Material">
+                <span>Thêm Thể loại</span>
+            </a>
+            <a routerLink="page-song" aria-label="Angular Material">
+                <span>Danh sách bài hát</span>
+            </a>
+            <a routerLink="page-category" aria-label="Angular Material">
+                <span>Thể loại</span>
+            </a>
+            <a routerLink="create-song" aria-label="Angular Material">
+                <span>Thêm bài hát</span>
+                <mat-icon color="accent" matSuffix>library_music</mat-icon>
+            </a>
+            <a routerLink="create-singer" aria-label="Angular Material">
+                <span>Thêm ca sĩ</span>
+                <mat-icon color="accent" matSuffix>support_agent</mat-icon>
+            </a>
+            <a routerLink="create-band" aria-label="Angular Material">
+                <span>Thêm ban nhạc</span>
+                <mat-icon color="accent" matSuffix>support_agent</mat-icon>
+            </a>
+        </div>
+        <div class="flex-spacer"></div>
+        <div align="right" style="margin-top: 10px; margin-right: 10px">
+            <sub *ngIf="isLogin">
+                <sub>
+                    <sub>
+                        <span [routerLink]="['/detailUser', idUser]" style="margin-right: 20px; font-size: 25px"
+                              class="material-icons">account_circle</span>
+                        <span style="margin-right: 20px; font-size: 25px"
+                              class="material-icons">logout</span>
+                    </sub>
+                </sub>
+            </sub>
+            <app-theme-picker></app-theme-picker>
+        </div>
+        <a href="javascript:void(0);" class="icon" onclick="myFunction()">&#9776;</a>
+    </div>
+</nav>
